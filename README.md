@@ -54,7 +54,7 @@ Work with tasks:
 ```sh
 manatomic tasks task create "Add login page"   # create a task, prints its id
 manatomic tasks task list                      # one line per task, filters AND-combine
-manatomic tasks task view MAN-1                # fields, subtasks, acceptance criteria, decision log
+manatomic tasks task view MAN-1                # fields, subtasks, acceptance criteria, attachments, decision log
 manatomic tasks task edit MAN-1                # change a task
 manatomic tasks task verify MAN-1 --by @me     # run AC verify commands, record evidence
 manatomic tasks task archive MAN-1 --by @me    # move it to tasks/archive/, read-only
@@ -80,6 +80,19 @@ added without resending the existing text. A task's deadline is the day it is
 due, a date-only key: `task edit MAN-1 --set deadline=2026-11-02` sets it, an
 impossible date such as `2026-02-31` is refused, `--set deadline=` removes it,
 and `task view` shows it. Each command's `--help` lists every flag.
+
+A task's attachments are the files beside it in `docs/` that are not
+markdown — a manual criterion's clip, a screenshot, a log: every file in a
+folder named after the task's id, anywhere under `docs/`
+(`docs/verifications/MAN-1/ac-2.mp4`), where `ac-<n>.<ext>` belongs to
+criterion `<n>`. `task view` lists them in an `Attachments` block (path, type,
+size, criterion) and prints `clip: <path>` under each criterion walked in the
+task's verification doc — a doc with `type: verification` that the task links
+by its doc key (`--set related="verifications/MAN-1 verification"`), one
+`## AC <n> — <criterion>` section per walked criterion with its steps and their
+times in the clip. `--json` carries `attachments` and each criterion's `walk`.
+The web UI plays a walked criterion's clip beside its steps, with the steps as
+chapters, and records your Passed, Failed or Not run yet there.
 
 Archive finished work instead of deleting it: `task archive <id>... --by @me`
 moves tasks to `tasks/archive/`, `task archive --done-before 30 --by @me`
