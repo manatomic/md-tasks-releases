@@ -4,7 +4,7 @@ type: spec
 status: final
 related: ["[[MAN-3 - File format spec + tasks-core model, parser and serializer]]", "[[MAN-15 - Roadmap screen milestone Gantt with epic bars and progress]]"]
 created: 2026-08-22
-updated: 2026-10-22
+updated: 2026-12-01
 ---
 
 # manatomic file format
@@ -23,6 +23,7 @@ manatomic/
   tasks/<ID> - <title>.md        # tasks, subtasks, bugs, spikes and epics
   tasks/archive/<ID> - <title>.md  # archived tasks (section 8), same format
   docs/**/<name>.md              # free-form docs (brainstorms, research, specs)
+  docs/**/<ID>/<file>            # a task's attachments: clips, screenshots, logs (section 9)
   decisions/<ID> - <title>.md    # decision records
 ```
 
@@ -297,6 +298,16 @@ milestones:
     name: v1 public beta
     start: 2026-09-01
     due: 2026-10-01
+boards:
+  - id: B1
+    name: Web work
+    group_by: labels
+    columns: [web, forms]
+    swimlanes: component
+    filters:
+      status: [To Do, In Progress]
+      custom:
+        component: [web]
 definition_of_done:
   - Tests pass
   - Docs updated
@@ -325,6 +336,12 @@ archive:
   `milestone` equals the id. Both dates are ISO `YYYY-MM-DD` and both are optional: `due` is what
   puts a milestone on the roadmap's chart, and a missing `start` is derived by the UI from the
   previous milestone's `due` — derived, never stored.
+- `boards` — named boards the web app shows beside the built-in status board, `{ id, name, group_by?, columns?, swimlanes?, lanes?, filters? }`. The list is writable through `setConfig` (section 8), which replaces it whole, and an empty list removes the key. A task is never rewritten by a board: boards only read and group what tasks already carry.
+  - `group_by` is what the columns are: `status` (the default), `labels` or a custom field's name. `swimlanes` is what the rows are, from the same choices, and differs from `group_by`. `setConfig` refuses a list where they match, and so refuses every whole-list save until a hand-written board like that is fixed.
+  - `columns` and `lanes` are the exact values shown, in order, numbers and booleans read as strings. Without one an axis shows: for `status`, the configured statuses in order, plus any unknown status found, leaving out statuses a saved `status` filter excludes; for a `select`, its options in order, plus any unknown value found; for a `boolean`, true and false; anything else, the distinct values on the tasks the board's saved filters match, numbers numerically and the rest alphabetically.
+  - The **None** column or lane, always last, holds tasks with no listed value on that axis. Status has no None: a task on an unlisted status is left out. A task with several values on an axis (`labels`, or a `links` field, compared by target without alias) shows one card per listed value.
+  - `filters` are the board's saved filters: `status`, `type`, `assignee`, `labels`, `epic`, `sprint`, `milestone`, each a list, and `custom`, a map of custom-field name to list. A task matches when it holds any listed value in every dimension set. A dimension whose feature is switched off is ignored and kept.
+  - Unknown keys on a board and inside its `filters` are ignored, so a newer app's board blocks no save, and a save replaces them with the list it was given. What a board names need not exist: a `group_by` or `swimlanes` naming no field is the UI's to report, never a config error. A board with no `id` is a config error; `name` defaults to the id.
 - `definition_of_done` — default checklist copied into new tasks' acceptance criteria by tooling.
 - `verify` — how `manatomic tasks task verify` may run acceptance-criteria commands: `enabled` (default `false`), `auto_check` (default `false`), `timeout_seconds` (positive integer, default `120`) and `max_output` (positive integer, default `200`, the characters of output kept in an evidence line). The whole map is optional; a key of the wrong type is a config error naming it and keeps that key's default.
 - `features:` — which parts of the web app the project uses: `sprints`, `epics`, `roadmap` (the roadmap and milestones), `archive`, `docs` (docs and decisions), `agents` (the agents feed and its needs-you count) and `plan_approval`, and the task detail sections `acceptance_criteria`, `plan`, `decision_log` and `summary`, each a boolean defaulting to `true`. A switched-off feature's screen, nav item, task fields, filters and keys are hidden in the web app; nothing in the files changes and no CLI command is refused. A switched-off task detail section leaves the task page, and so does what is built from it: acceptance criteria progress, columns and verify buttons; plan approval; the decision-log questions that wait on someone. With `plan_approval: false` (or `plan: false`) an unapproved plan waits on no one. A host may default a key the file does not set differently (the Obsidian plugin starts with the four task detail sections off); a key the file sets always wins. A non-boolean value is a config error naming the key and keeps that default; unknown keys under `features:` are kept and ignored.
@@ -382,5 +399,68 @@ Proper three-way merge is out of scope for v1 (tracked as a spike).
 - **Validation** — `status` must be a configured status; `type` must be in `issue_types`; `sprint` / `milestone` must be configured ids; `deadline` must be a real date-only `YYYY-MM-DD` (`2026-02-31` is refused with `invalid-deadline`); `epic` must link to an existing epic, `parent` to an existing task (never itself), `related` entries must resolve; custom fields are checked against `custom_fields` (unknown key, type and `select` options, and a links field takes only a list of wikilinks, resolving or not; `required` fields must be present on create). A rejected mutation throws a `RepositoryError` (`code`, optional `field` / `id`) and leaves file bytes and index untouched. Task mutations set `updated` to today; decision mutations never touch `date`.
 - **Archive and restore** — `archiveTask(id, by, at)` moves a task to `tasks/archive/` (keeping its sub-path under `tasks/`) and stamps `archived_at` and `archived_by`; `restoreTask(id)` moves it back under `tasks/` and removes both keys; `archiveDoneBefore(days, by, at)` archives every live task whose status category is `done` and whose `updated` (else `created`) date is more than `days` days old, returning their ids. Both refuse a target path that already exists; archive refuses an archived task (`archived`) and restore a live one (`not-archived`). Every other task mutation refuses an archived task (`archived`) until it is restored. The id is never reused, links keep resolving, and an archived task still counts in its epic's progress.
 - **Delete** — `deleteTask` / `deleteDecision` remove the file through the adapter, archived or not. Links that pointed at the deleted entry become index warnings.
-- **Editing `config.yml`** — `setConfig(patch)` rewrites the managed sections (`statuses`, `issueTypes`, `customFields`, `definitionOfDone`, `verify`, `features`, `archive`, `sprints`, `avatar`) in place, merging into whatever is on disk at write time (section 6); `avatar` merges per part — a string sets `text`, `color` or `image`, `null` removes it, an absent part is left alone — and `avatar: null` removes the whole key; `prefix` is not patchable, since changing it would leave existing ids on the old prefix and restart numbering. The patch is validated first (non-empty unique status names with a known category, unique non-empty issue types, unique custom-field names with a known type and a `select` carrying at least one option, positive `verify` numbers, avatar parts that follow section 6), and then checked against the index: a status, issue type or custom-field name the patch drops — a rename counts as a drop — that tasks still carry is refused with `config-in-use` naming the affected task ids in id order. A name already absent from the current config was not removed by this edit, so a pre-existing orphan never blocks a save. Nothing is written unless the result reparses cleanly; a successful save replaces the loaded config and rebuilds the index, so the next mutation is validated against the new one.
+- **Editing `config.yml`** — `setConfig(patch)` rewrites the managed sections (`statuses`, `issueTypes`, `customFields`, `definitionOfDone`, `verify`, `features`, `archive`, `sprints`, `boards`, `avatar`) in place, merging into whatever is on disk at write time (section 6); `avatar` merges per part — a string sets `text`, `color` or `image`, `null` removes it, an absent part is left alone — and `avatar: null` removes the whole key; `prefix` is not patchable, since changing it would leave existing ids on the old prefix and restart numbering. The patch is validated first (non-empty unique status names with a known category, unique non-empty issue types, unique custom-field names with a known type and a `select` carrying at least one option, positive `verify` numbers, boards with non-empty unique ids, a name and different fields on their two axes, avatar parts that follow section 6), and then checked against the index: a status, issue type or custom-field name the patch drops — a rename counts as a drop — that tasks still carry is refused with `config-in-use` naming the affected task ids in id order. A name already absent from the current config was not removed by this edit, so a pre-existing orphan never blocks a save. Nothing is written unless the result reparses cleanly; a successful save replaces the loaded config and rebuilds the index, so the next mutation is validated against the new one.
+- **Attachments and walks** — loading also lists the non-markdown files under `docs/` (section 9), with their sizes when the adapter can tell (an optional `size(path)` on `FileSystemAdapter`), and every task entry carries its `attachments` and its `walks`: criterion number to the walk parsed from the task's verification docs (section 10). Both are re-derived after every mutation, like referenced-by links.
+- **Manual answers** — `recordManualAnswer(id, n, { answer, what?, by, at })` records a person's Passed, Failed or Not run yet for manual criterion `n` in one write of the task: Passed writes the `manual check` evidence and ticks the box (as `recordManualEvidence`), Failed and Not run yet untick it and drop that evidence, and every answer appends a `progress` entry `Manual AC <n>: passed | failed — <what> | not run yet`, followed by ` (clip: <path>)` when the walk has a clip. When the criterion has a walk, the answer is then written to its verification doc's `- Answer:` line (section 10). A criterion with a `verify:` command is refused (`ac-has-verify`).
 - **Issue types** — for now the model only knows the five built-in `type` values (`task | bug | spike | epic | subtask`); an `issue_types` entry outside that list is accepted in `config.yml` but rejected on tasks until the model grows custom issue types (tracked as a follow-up).
+
+## 9. Attachments
+
+A task's **attachments** are the files that go with it but are not markdown: the clip of a walked manual criterion, a screenshot, a log, an export. They live in a folder named after the task's id, anywhere under `docs/`:
+
+```text
+manatomic/docs/verifications/MAN-12/ac-2.mp4     # criterion 2's clip
+manatomic/docs/verifications/MAN-12 verification.md  # a doc (section 10), not an attachment
+manatomic/docs/research/MAN-12/crash.log         # the task's, no criterion
+```
+
+- **Owner**: every file in a folder whose whole name is an existing task's id (archived tasks included), anywhere under `docs/`, belongs to that task, files in sub-folders of it included. A folder named after an id no task has holds no attachments.
+- **Nearest folder wins**: when `<ID>` folders nest, the file belongs to the deepest one — `docs/MAN-3/MAN-12/flow.png` is MAN-12's.
+- **Not attachments**: markdown files (`.md`), which are docs (section 4), and any file or folder whose name starts with `.`.
+- **Criterion**: a file named `ac-<n>.<ext>` belongs to criterion `<n>` of its task (1-based, numbered as in section 3.3); any other name belongs to the task as a whole.
+- **Type**: the MIME type comes from the extension alone, case-insensitively — `mp4` `video/mp4`, `mov` `video/quicktime`, `webm` `video/webm`, `m4v` `video/x-m4v`, `mp3` `audio/mpeg`, `m4a` `audio/mp4`, `wav` `audio/wav`, `png` `image/png`, `jpg`/`jpeg` `image/jpeg`, `gif` `image/gif`, `webp` `image/webp`, `svg` `image/svg+xml`, `pdf` `application/pdf`, `txt`/`log` `text/plain`, `json` `application/json`, `csv` `text/csv`, `html` `text/html`, `zip` `application/zip`; anything else is `application/octet-stream`.
+- **Readers** list a task's attachments sorted by path, each with its path relative to the data root, its type, its size in bytes (`null` when the host cannot tell) and its criterion (`null` for none). Tools never parse, rewrite, move or delete an attachment, and archiving a task leaves its attachments where they are.
+
+## 10. Verification doc
+
+A **verification doc** records how a task's manual criteria were walked — by an agent on a device, or by a person — one section per walked criterion. It is a doc (section 4) with `type: verification`, by convention `docs/verifications/<ID> verification.md`, beside the clips in `docs/verifications/<ID>/`.
+
+- **Link**: the task names the doc in `related` by its doc key — `"[[verifications/MAN-12 verification]]"`. A bare `[[MAN-12 verification]]` resolves to the task itself by its leading id (section 1), so it links no verification doc. A task can link several; for a criterion walked in more than one, the first doc in `related` order wins, and within a doc the first section.
+- **Sections**: one `## AC <n> — <criterion>` heading per walked criterion (an en dash or `-` also separate them): `<n>` is the criterion's number (section 3.3), `<criterion>` its text as it was when walked, without the `Manual — ` marker. Text before the first such heading, and any other heading, is free markdown that tools keep as written.
+- **Steps**: a numbered list, one step per line, as the criterion's steps (section 3.3). A step may start with its start time in the clip, `[m:ss]` or `[h:mm:ss]`, which makes the steps the clip's chapters. Indented lines under a step are its details.
+- **Lines**: after the steps, one bullet each, in this order, each optional:
+  - `- Device: <name>` — the device or simulator walked on;
+  - `- Date: YYYY-MM-DD HH:MM` — when the walk was recorded;
+  - `- Observation: <text>` — what the walker saw, on one line;
+  - `- Agent's verdict: looks passed | looks failed: <what> | not walked: <why>` — the agent's reading, which never decides the criterion;
+  - `- Answer: Passed | Failed — <what> | Not run yet` — the person's decision;
+  - `- Clip: [<file>](<path relative to this doc>)`.
+- **Unknowns**: a missing line, a step without a time, or a value that does not parse reads as unknown; it is never an error.
+- **The walk's clip**: the Clip link when it resolves to one of the task's attachments (section 9), else the first video attachment of that criterion (`ac-<n>`), else none.
+- **Older wording**: a walk attaches to criterion `<n>` by number. When the heading's criterion text differs from the task's criterion `<n>` — both without the manual marker, whitespace collapsed — readers still attach the walk and say it was recorded on an older wording.
+- **Recording an answer**: a writer rewrites only the section's `- Answer:` line, adding it before the `- Clip:` line (else after the section's last line) when it is missing, and leaves every other byte of the doc as it was.
+
+```markdown file=manatomic/docs/verifications/MAN-12 verification.md
+---
+title: MAN-12 verification
+type: verification
+related: ["[[MAN-12 - Login form validation]]"]
+created: 2026-08-22
+---
+
+# MAN-12 verification
+
+## AC 2 — Error copy reviewed by design
+
+1. [0:00] Open the login page on the simulator
+2. [0:06] Type `ana@` in the email field
+   - the keyboard stays open
+3. [0:14] Check that the error under the field reads "Enter a whole email address"
+
+- Device: iPhone 18 Pro (iOS 27.1)
+- Date: 2026-08-22 10:24
+- Observation: The error appeared under the field while typing and read "Enter a whole email address".
+- Agent's verdict: looks passed
+- Answer: Not run yet
+- Clip: [ac-2.mp4](MAN-12/ac-2.mp4)
+```
