@@ -57,6 +57,7 @@ manatomic tasks task list                      # one line per task, filters AND-
 manatomic tasks task view MAN-1                # fields, subtasks, acceptance criteria, attachments, decision log
 manatomic tasks task edit MAN-1                # change a task
 manatomic tasks task verify MAN-1 --by @me     # run AC verify commands, record evidence
+manatomic tasks task wait MAN-1 --plan-approved # block until a person approves the plan (or --answer: answers the agent's question)
 manatomic tasks task archive MAN-1 --by @me    # move it to tasks/archive/, read-only
 manatomic tasks task restore MAN-1             # bring it back
 ```
@@ -217,7 +218,8 @@ features:
 ```
 
 The web UI then hides that screen, its fields, filters and keys; your files
-are untouched and the CLI works the same either way.
+are untouched and the CLI works the same either way, except that `task wait
+--plan-approved` returns at once while plan approval is off.
 
 Every command takes `--root <dir>` to point at a different data root and
 `--json` for JSON output (plain text is the default). `manatomic tasks --help`
