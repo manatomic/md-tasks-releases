@@ -232,11 +232,12 @@ lives outside the repo (e.g. a shared `--root ~/Documents/tasks`), pass
 sha come from that repo. The web UI's Verify buttons always run in the folder
 holding the data root.
 
-## Agent skills (Claude Code plugin)
+## Agent skills and hooks (Claude Code and Copilot plugin)
 
 This repo is also a [Claude Code](https://claude.com/claude-code) plugin
-marketplace. The `md-tasks` plugin ships agent skills for the CLI, versioned
-with the release that published them:
+marketplace. The `md-tasks` plugin ships agent skills for the CLI and hooks
+that report each agent session to the hub, versioned with the release that
+published them:
 
 ```sh
 claude plugin marketplace add manatomic/md-tasks-releases
@@ -244,7 +245,13 @@ claude plugin install md-tasks@manatomic
 ```
 
 (Or run `/plugin install md-tasks@manatomic` from inside a Claude Code
-session after adding the marketplace.)
+session after adding the marketplace.) GitHub Copilot installs the same
+plugin:
+
+```sh
+copilot plugin marketplace add manatomic/md-tasks-releases
+copilot plugin install md-tasks@manatomic
+```
 
 Skills:
 
@@ -256,6 +263,33 @@ Skills:
   [backlog.md](https://backlog.md) data root (`backlog/`) into a manatomic
   data root: ids, epics, acceptance criteria, comments-to-decision-log and
   docs, with `backlog/` removed only after the result checks out.
+
+Hooks: the plugin's Claude Code and Copilot hooks tell `manatomic tasks hub`
+when a session starts, works, waits on a permission, stops and ends — in
+Claude desktop, a terminal, the Copilot app or the Copilot CLI — and which
+task it works on (the last `/flow:<phase> <ID>` in a prompt, else a task id
+in the branch). Each hook runs `manatomic agents hook`, which posts a few
+fields of the hook's JSON to the hub (found through `hub.json` in your hub
+folder, else port 4500) with a 1 s timeout, prints nothing and always exits
+0, so the agent never waits on manatomic or sees an error when the hub is
+down. A missing `manatomic`, or one older than the hooks, makes them do
+nothing. Install the plugin with a `manatomic` release that has the `agents`
+tool.
+
+Without the plugin, install the hooks for your user instead (not both:
+every event would be reported twice):
+
+```sh
+manatomic agents hooks install --agent claude     # merged into ~/.claude/settings.json
+manatomic agents hooks install --agent copilot    # ~/.copilot/hooks/manatomic.json
+manatomic agents hooks status                     # installed? and the hub's last hook per agent
+manatomic agents hooks uninstall --agent claude   # removes only these hooks
+```
+
+`install` keeps every other setting and hook, is safe to repeat, and refuses
+a `settings.json` it cannot read. Run it from the installed `manatomic`: the
+hooks name it by its full path. The Copilot app runs only plugin and
+repository hooks, so it needs the plugin.
 
 The `docs/` folder carries the published documentation:
 [manatomic file format](docs/manatomic-file-format.md), the spec for the
