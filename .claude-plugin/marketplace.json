@@ -10,7 +10,7 @@
     {
       "name": "md-tasks",
       "source": "./plugin",
-      "description": "Agent skills for the md-tasks CLI (invoked as `manatomic tasks`) — a full command reference for working with tasks, docs and decisions in a manatomic data root."
+      "description": "Agent skills and hooks for the md-tasks CLI (invoked as `manatomic tasks`) — a full command reference for working with tasks, docs and decisions in a manatomic data root, and Claude Code and Copilot hooks that report each agent session to the manatomic hub."
     }
   ]
 }

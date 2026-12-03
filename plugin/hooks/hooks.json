@@ -1,0 +1,121 @@
+{
+  "description": "Reports each Claude Code and Copilot session to the manatomic hub through `manatomic agents hook`: silent, never blocks the agent, and does nothing when manatomic is missing or too old. Copilot also runs the Claude-named events; the camelCase ones are Copilot's own.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "m=$(command -v manatomic || echo \"$HOME/.local/bin/manatomic\"); [ -x \"$m\" ] && \"$m\" agents hook --event SessionStart >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "m=$(command -v manatomic || echo \"$HOME/.local/bin/manatomic\"); [ -x \"$m\" ] && \"$m\" agents hook --event UserPromptSubmit >/dev/null 2>&1; exit 0",
+            "timeout": 2,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "m=$(command -v manatomic || echo \"$HOME/.local/bin/manatomic\"); [ -x \"$m\" ] && \"$m\" agents hook --event PostToolUse >/dev/null 2>&1; exit 0",
+            "timeout": 2,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "m=$(command -v manatomic || echo \"$HOME/.local/bin/manatomic\"); [ -x \"$m\" ] && \"$m\" agents hook --event Stop >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "m=$(command -v manatomic || echo \"$HOME/.local/bin/manatomic\"); [ -x \"$m\" ] && \"$m\" agents hook --event Notification >/dev/null 2>&1; exit 0",
+            "timeout": 2,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "m=$(command -v manatomic || echo \"$HOME/.local/bin/manatomic\"); [ -x \"$m\" ] && \"$m\" agents hook --event PermissionRequest >/dev/null 2>&1; exit 0",
+            "timeout": 2,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "m=$(command -v manatomic || echo \"$HOME/.local/bin/manatomic\"); [ -x \"$m\" ] && \"$m\" agents hook --event SessionEnd >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "m=$(command -v manatomic || echo \"$HOME/.local/bin/manatomic\"); [ -x \"$m\" ] && \"$m\" agents hook --event notification >/dev/null 2>&1; exit 0",
+            "timeout": 2,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "permissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "m=$(command -v manatomic || echo \"$HOME/.local/bin/manatomic\"); [ -x \"$m\" ] && \"$m\" agents hook --event permissionRequest >/dev/null 2>&1; exit 0",
+            "timeout": 2,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "sessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "m=$(command -v manatomic || echo \"$HOME/.local/bin/manatomic\"); [ -x \"$m\" ] && \"$m\" agents hook --event sessionEnd >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ]
+  }
+}

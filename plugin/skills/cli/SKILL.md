@@ -5,7 +5,7 @@ description: Reference for the manatomic tasks CLI (md-tasks) — the markdown t
 
 # manatomic tasks CLI reference
 
-The `manatomic tasks` CLI manages tasks, docs and decision records as markdown files in a data root (default `./manatomic`) committed with the code. Every command is non-interactive: output on stdout, one-line failures on stderr, exit codes a script can branch on (`0` success, `1` failure, `2` usage error). Nothing is written to stdout when a command fails.
+The `manatomic tasks` CLI manages tasks, docs and decision records as markdown files in a data root (default `./manatomic`) committed with the code. Every command is non-interactive: output on stdout, one-line failures on stderr, exit codes a script can branch on (`0` success, `1` failure, `2` usage error, `3` still waiting: `task wait`'s `--timeout` passed — only `task wait` returns it). Nothing is written to stdout when a command fails.
 
 ```
 manatomic tasks <command> [arguments] [options]
@@ -41,7 +41,7 @@ Global options, accepted by every command:
 
 **Start sessions with `config show`**: it reveals the configured statuses (with their `todo`/`in_progress`/`done` categories — the first status is the default for new tasks), issue types, sprints, milestones, boards, custom fields, the `definition_of_done` checklist seeded into new tasks' AC, the `verify` settings, the `features:` switches, `archive: after_days`, and the project's `avatar` when one is set.
 
-**Feature switches** — `features:` in `config.yml`: `sprints`, `epics`, `roadmap`, `archive`, `docs`, `agents`, `plan_approval`, and the task detail sections `acceptance_criteria`, `plan`, `decision_log` and `summary`, each a boolean defaulting to `true` (the Obsidian plugin defaults the four task detail sections to `false` when the file does not set them) — say what the project uses. They only shape the web app (a switched-off feature's screen, nav item, fields, filters and keys are hidden); **no CLI command is refused because a feature is off**, and a task's sections stay in its file either way. With `plan_approval: false` or `plan: false` an unapproved plan does not wait on anyone. A non-boolean value is a config error naming the key (the default stays); unknown keys are kept and ignored:
+**Feature switches** — `features:` in `config.yml`: `sprints`, `epics`, `roadmap`, `archive`, `docs`, `agents`, `plan_approval`, and the task detail sections `acceptance_criteria`, `plan`, `decision_log` and `summary`, each a boolean defaulting to `true` (the Obsidian plugin defaults the four task detail sections to `false` when the file does not set them) — say what the project uses. They only shape the web app (a switched-off feature's screen, nav item, fields, filters and keys are hidden), except that `task wait --plan-approved` reads `plan` and `plan_approval`; **no CLI command is refused because a feature is off**, and a task's sections stay in its file either way. With `plan_approval: false` or `plan: false` an unapproved plan does not wait on anyone. A non-boolean value is a config error naming the key (the default stays); unknown keys are kept and ignored:
 
 ```yaml
 features:
@@ -122,9 +122,9 @@ An archived task keeps its id (ids are never reused) and its links still resolve
 
 `manatomic tasks serve [--port <n>] [--host <addr>]` serves the data root over HTTP and WebSocket until interrupted — a browser UI plus JSON API for humans reviewing what agents did (default `http://127.0.0.1:4400`; `--port 0` picks a free port). Agents normally don't need it; prefer the CLI.
 
-`manatomic tasks hub [--port <n>]` serves every project in the hub registry from one process, always on 127.0.0.1 (default `http://127.0.0.1:4500`): each project's API under `/p/<id>/api/…` (same answers as `serve`'s `/api/…`), its change events at `/p/<id>/ws`, and `GET /api/hub/projects` (each row carries the project's config.yml `avatar` when set) / `POST /api/hub/projects {path, name?}` to list or register projects, `PATCH /api/hub/projects/:id {name?, path?}` to rename one or point it at another data root, and `DELETE /api/hub/projects/:id` to unregister it (its files stay). The web UI's Settings → Avatar sets the avatar's text and color (`PUT /api/config {avatar}`) and uploads or removes its image (`PUT` / `DELETE /api/avatar`, png/jpeg/gif/webp/svg up to 512 KiB; `GET /api/avatar` serves it). It creates an empty `hub.yml` if there is none, applies `hub add`/`hub remove` without a restart, and lists a missing root as unavailable (`503 project-unavailable` under `/p/<id>/`). A port in use exits 1; a stray word (`hub lst`) exits 2.
+`manatomic tasks hub [--port <n>]` serves every project in the hub registry from one process, always on 127.0.0.1 (default `http://127.0.0.1:4500`): each project's API under `/p/<id>/api/…` (same answers as `serve`'s `/api/…`), its change events at `/p/<id>/ws`, and `GET /api/hub/projects` (each row carries the project's config.yml `avatar` when set) / `POST /api/hub/projects {path, name?}` to list or register projects, `PATCH /api/hub/projects/:id {name?, path?}` to rename one or point it at another data root, and `DELETE /api/hub/projects/:id` to unregister it (its files stay); and the agent sessions its hooks report (see Agent hooks): `POST /api/hub/hooks` takes one Claude Code or Copilot hook (`204`), `GET /api/hub/agents/sessions` lists the live sessions newest first (`{ id, agent, app, state, taskId, phase, … }`, state `idle`/`working`/`permission`/`finished`), `GET /api/hub/agents/hooks` gives `{ claude, copilot }`, the last hook accepted from each (or `null`), and the hub's own `/ws` pushes `{ type: "session", action: "updated" | "removed", id }`. The web UI's Settings → Avatar sets the avatar's text and color (`PUT /api/config {avatar}`) and uploads or removes its image (`PUT` / `DELETE /api/avatar`, png/jpeg/gif/webp/svg up to 512 KiB; `GET /api/avatar` serves it). It creates an empty `hub.yml` if there is none, writes `hub.json` (`{ port, pid }`) beside it while it runs, applies `hub add`/`hub remove` without a restart, and lists a missing root as unavailable (`503 project-unavailable` under `/p/<id>/`). A port in use exits 1; a stray word (`hub lst`) exits 2.
 
-`manatomic tasks hub autostart on [--port <n>]` starts the hub now and at every login; `hub autostart off` stops it and removes the entry (nothing installed → exit 0). macOS: LaunchAgent `~/Library/LaunchAgents/com.manatomic.hub.plist`, logs in `~/Library/Logs/manatomic-hub.log`, listed under System Settings → General → Login Items (macOS 13+ shows a "Background Items Added" notice). Linux: `systemd --user` unit `manatomic-hub.service` in `$XDG_CONFIG_HOME/systemd/user/` (else `~/.config/systemd/user/`), logs via `journalctl --user -u manatomic-hub`; a failing `systemctl --user` (no session bus) exits 1 with the unit path and the commands to run by hand. The entry restarts the hub after a crash and runs it with the current `PATH` and `XDG_CONFIG_HOME` — re-run `on` after a `PATH` change. `on` needs the installed binary (exit 1 from a source checkout); `--port 0` exits 2. Windows: not supported yet (exit 1, nothing written).
+`manatomic tasks hub autostart on [--port <n>]` starts the hub now and at every login; `hub autostart off` stops it and removes the entry (nothing installed → exit 0). macOS: LaunchAgent `~/Library/LaunchAgents/com.manatomic.hub.plist`, logs in `~/Library/Logs/manatomic-hub.log`, listed under System Settings → General → Login Items (macOS 13+ shows a "Background Items Added" notice). Linux: `systemd --user` unit `manatomic-hub.service` in `$XDG_CONFIG_HOME/systemd/user/` (else `~/.config/systemd/user/`), logs via `journalctl --user -u manatomic-hub`; a failing `systemctl --user` (no session bus) exits 1 with the unit path and the commands to run by hand. The entry restarts the hub after a crash and runs it with the current `PATH`, plus `XDG_CONFIG_HOME`, `CLAUDE_CONFIG_DIR` and `COPILOT_HOME` when set — re-run `on` after a `PATH` change. `on` needs the installed binary (exit 1 from a source checkout); `--port 0` exits 2. Windows: not supported yet (exit 1, nothing written).
 
 Both refuse (`403`) a request whose `Host` is not `127.0.0.1`, `localhost` or `[::1]` on their port (`forbidden-host`; `serve --host <addr>` also accepts `<addr>`, and a wildcard `--host 0.0.0.0` or `::` skips only this check), and a write or WebSocket upgrade whose `Origin` is another host (`forbidden-origin`). Requests without an `Origin` — the CLI, curl — pass.
 
@@ -141,6 +141,18 @@ Both refuse (`403`) a request whose `Host` is not `127.0.0.1`, `localhost` or `[
 | List | `manatomic tasks hub list` — `id  name  root` per project, `unavailable` appended when the root has no `config.yml`; `--json`: `[{ id, name, root, available }]` |
 
 A `hub.yml` with bad YAML or a malformed or duplicate id fails with `hub-invalid`, naming the id.
+
+## Agent hooks
+
+The md-tasks plugin also ships Claude Code and Copilot hooks (`hooks/hooks.json`, installed with the plugin — Copilot: `copilot plugin install md-tasks@manatomic` after `copilot plugin marketplace add manatomic/md-tasks-releases`). They tell the hub what each agent session is doing — started, working, waiting on a permission, idle, finished — and which task it works on: the last `/flow:<phase> <ID>` in a prompt, else a task id in the branch. Each hook runs `manatomic agents hook --event <name>`, which reads the hook's JSON on stdin, posts only the fields the hub keeps to the hub named in `hub.json` (else port 4500) with a 1 s timeout, prints nothing and always exits 0; a missing or older `manatomic` makes the hook do nothing. Inside a Herdr terminal it also sends that terminal's address (`HC_TERMINAL_ID`, e.g. `t7`), so the hub shows the session as a Herdr tab and can paste notes from the web UI into it. Agents never run it themselves. The hub writes only fixed `Started …` / `Finished …` progress lines by `@manatomic` to the task log, never hook content.
+
+Without the plugin, install the hooks for the user (use one or the other — both would report every event twice):
+
+| action | command |
+|---|---|
+| Install | `manatomic agents hooks install --agent claude\|copilot` — `claude` merges one hook per event into `~/.claude/settings.json`, keeping every other setting and hook (an unreadable file exits 1, `unreadable-settings`, nothing written); `copilot` writes `~/.copilot/hooks/manatomic.json` (under `$COPILOT_HOME` when set). Safe to repeat. Hooks run the installed binary by its absolute path, so it exits 1 (`not-installed`) from a source checkout; a missing or other `--agent` exits 2. The Copilot app runs only plugin and repository hooks, so it needs the plugin |
+| Remove | `manatomic agents hooks uninstall --agent claude\|copilot` — removes only these hooks |
+| Check | `manatomic agents hooks status [--agent claude\|copilot]` — one line per agent: `claude: user hooks installed (<file>), last hook <time>`; `not installed`, `last hook never`, or `hub not running` when no hub answers |
 
 ## Field semantics
 
@@ -177,6 +189,21 @@ manatomic tasks task edit MAN-1 --log decision --author @najdan --message "Plan 
 ```
 
 `task view --json` reports it as `planApproval`. Check it before implementing: a task with a plan but no marker is waiting on a human (unless `features.plan_approval` is `false`).
+
+**Waiting on the task file: `task wait`.** An approval or answer given in the web UI, the hub or Obsidian lands in the task file, not in your chat. To pick it up, log your plan or question, then wait on the file — in the background where your host wakes you when a shell command finishes, else in the foreground with `--timeout`:
+
+```sh
+manatomic tasks task edit MAN-1 --log plan --author @claude --message "Plan written: 6 steps, ready for review."
+manatomic tasks task wait MAN-1 --plan-approved            # exit 0: approved, or a person replied
+manatomic tasks task edit MAN-1 --log decision --author @claude --message "Q: Which port? / Options: 4400, 8080 / Recommendation: 4400"
+manatomic tasks task wait MAN-1 --answer --timeout 540     # exit 0: answered; exit 3: still waiting, run it again
+```
+
+- **Log a `plan` entry each time you write or revise the plan, before `task wait --plan-approved`.** It ends with `approved by <who> at <when>` once the plan-approval marker is set (at once when it already is), or with `reply by <who> at <when>` and the entry's body when a person logs a `decision` entry after your latest entry — feedback such as "change step 3": address it, log a `plan` entry and wait again. An answer to an earlier question (`User chose:` / `Chosen:`) is not a reply. With `features.plan` or `features.plan_approval` off it prints `plan approval is off` and exits 0 at once; a task without a plan exits 1 (`no-plan`).
+- `--answer` waits on your latest question: your latest `decision` entry that reads as one `Q:` question in the Q&A convention. It ends with `answered by <who> at <when>`, the entry's body and, when the answer records `User chose:`, `chosen: <choice>` — even when the answer landed before the wait started. If the user answers you in chat instead, stop the wait and log the answer as `Q: … / User chose: …` yourself: that closes the question. With no unanswered question of yours it exits 1 (`no-question`).
+- Only a **person** ends a wait: entries by agent handles (`@claude`, `@codex`, `@copilot`, `@cursor`, `@gemini`, `@gpt`, `@pi`, `@agent`, `@bot`, `…-bot`) and by `@manatomic` (the hub's own lines) never do, nor do `plan` or `progress` entries.
+- `--timeout <seconds>` (positive whole number) gives up with exit `3` and one stderr line (`--json`: code `timeout`). Neither or both of `--plan-approved` and `--answer`, or a bad `--timeout`, exit 2.
+- `--json` prints `{ id, event, by, at, body?, chosen? }`, `event` one of `approved`, `reply`, `answered`, `off` (`by` and `at` `null` for `off`).
 
 ## Seen marker
 
