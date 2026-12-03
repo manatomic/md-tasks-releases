@@ -266,9 +266,11 @@ Skills:
 
 Hooks: the plugin's Claude Code and Copilot hooks tell `manatomic tasks hub`
 when a session starts, works, waits on a permission, stops and ends — in
-Claude desktop, a terminal, the Copilot app or the Copilot CLI — and which
-task it works on (the last `/flow:<phase> <ID>` in a prompt, else a task id
-in the branch). Each hook runs `manatomic agents hook`, which posts a few
+Claude desktop, a terminal, the Copilot app, the Copilot CLI or a Herdr tab —
+and which task it works on (the last `/flow:<phase> <ID>` in a prompt, else a
+task id in the branch). Inside a [Herdr](https://herdr.dev) terminal the hook
+also sends that terminal's address (`HC_TERMINAL_ID`), so the hub can show
+its attach command and paste notes from the web UI into it. Each hook runs `manatomic agents hook`, which posts a few
 fields of the hook's JSON to the hub (found through `hub.json` in your hub
 folder, else port 4500) with a 1 s timeout, prints nothing and always exits
 0, so the agent never waits on manatomic or sees an error when the hub is
