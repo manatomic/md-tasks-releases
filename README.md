@@ -28,6 +28,22 @@ variables:
 
 Check the installed version with `manatomic --version`.
 
+**Updates.** When `install.sh` replaces a binary that a hub started by `hub
+autostart on` runs, it restarts that hub (`manatomic tasks hub autostart
+restart`) so it serves the new version; a failed restart only warns. After that
+the hub keeps itself up to date: with **Update automatically** on (the default,
+a switch in the hub's Settings › Agents), a minute after it starts and then once
+a day it asks this repo for its latest release — one request to
+`https://github.com/manatomic/md-tasks-releases/releases/latest`, the only one
+the hub makes to the internet. It downloads a newer release's binary, checks it
+against the release's `SHA256SUMS.txt` and its `--version`, puts it in place of
+the binary it runs from, and restarts on it in place: same process and port, so
+a login hub stays a login hub and a hub in a terminal keeps the terminal. A
+failed download or check leaves the binary as it was. Switch it off and the hub
+makes no request on its own; **Check now** and **Update now** still work. A hub
+run from source, or on Windows, only shows the latest release and the command
+that updates it.
+
 The macOS binaries are signed (ad hoc) when they are built, so macOS runs them
 as installed. Releases up to v0.3.0 shipped them with an invalid signature,
 which makes macOS kill them at launch — `manatomic --version` prints nothing.
@@ -188,6 +204,7 @@ Linux):
 ```sh
 manatomic tasks hub autostart on            # now and at every login; --port <n> moves it
 manatomic tasks hub autostart off           # stop it and remove the login entry
+manatomic tasks hub autostart restart       # run the binary now at its path (install.sh does this)
 ```
 
 On macOS this is a LaunchAgent, `~/Library/LaunchAgents/com.manatomic.hub.plist`,
