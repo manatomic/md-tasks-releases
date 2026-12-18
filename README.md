@@ -224,6 +224,30 @@ WebSocket connections from other websites (an `Origin` check), so a page you
 visit cannot reach your tasks. `serve --host 0.0.0.0` (or `::`) skips the
 address check and exposes the data root to your network, with no auth.
 
+The hub also starts agents, so every write to it needs its token. On its first
+start it writes `token` beside `hub.yml`, readable by you only, and keeps it
+across restarts; your own programs, such as the agent hooks, send it. A browser
+signs in once:
+
+```sh
+manatomic tasks hub login                   # opens a one-time sign-in link in your browser
+manatomic tasks hub login --print           # prints it instead, to paste into the hub
+```
+
+A link works once, for 2 minutes, and leaves a sign-in cookie that lasts 400
+days. Until a browser has signed in, a change there shows a banner with the
+command to copy and a field to paste a link into: an installed hub app keeps
+its own cookies, so sign it in by pasting a link from `hub login --print`. A
+cookie belongs to the address you opened, so `127.0.0.1` and `localhost` each
+sign in once. Reading needs no sign-in, nor does approving a plan or answering
+a question from the OpenCode panel. A program without the token gets `401
+hub-login-required`. To sign every browser out, delete `browser-secret` beside
+`hub.yml` and restart the hub; delete `token` to make a new one. `serve` needs
+no token.
+
+After updating from a release without sign-in, restart the hub (`install.sh`
+does it for a login hub) and run `manatomic tasks hub login` once.
+
 A project can switch off what it does not use — sprints, epics, the roadmap,
 the archive, docs, the agents feed or plan approval — in the web UI's Settings
 → Features, saved under `features:` in `config.yml`:
