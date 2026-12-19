@@ -38,8 +38,9 @@ a day it asks this repo for its latest release — one request to
 the hub makes to the internet. It downloads a newer release's binary, checks it
 against the release's `SHA256SUMS.txt` and its `--version`, puts it in place of
 the binary it runs from, and restarts on it in place: same process and port, so
-a login hub stays a login hub and a hub in a terminal keeps the terminal. A
-failed download or check leaves the binary as it was. Switch it off and the hub
+a login hub stays a login hub and a hub in a terminal keeps the terminal. While
+an agent chat the hub started is running, the update waits and tries again
+every 10 minutes. A failed download or check leaves the binary as it was. Switch it off and the hub
 makes no request on its own; **Check now** and **Update now** still work. A hub
 run from source, or on Windows, only shows the latest release and the command
 that updates it.
