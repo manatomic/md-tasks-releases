@@ -99,7 +99,12 @@ is replaced with `task edit --summary` or extended with repeatable
 added without resending the existing text. A task's deadline is the day it is
 due, a date-only key: `task edit MAN-1 --set deadline=2026-11-02` sets it, an
 impossible date such as `2026-02-31` is refused, `--set deadline=` removes it,
-and `task view` shows it. Each command's `--help` lists every flag.
+and `task view` shows it. A task can also name the ticket on a shared board it
+stands for: `task edit MAN-1 --set external=jira:APP-1423` (or
+`external=azure:20417`) sets it, a malformed value such as `APP-1423` is
+refused, `--set external=` removes it, and `task view` and the web UI show it.
+The task keeps its own id, and nothing is read from or sent to the tracker.
+Each command's `--help` lists every flag.
 
 A task's attachments are the files beside it in `docs/` that are not
 markdown — a manual criterion's clip, a screenshot, a log: every file in a
