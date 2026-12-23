@@ -35,7 +35,7 @@ the hub keeps itself up to date: with **Update automatically** on (the default,
 a switch in the hub's Settings › Agents), a minute after it starts and then once
 a day it asks this repo for its latest release — one request to
 `https://github.com/manatomic/md-tasks-releases/releases/latest`, the only one
-the hub makes to the internet. It downloads a newer release's binary, checks it
+the hub makes to the internet on its own. It downloads a newer release's binary, checks it
 against the release's `SHA256SUMS.txt` and its `--version`, puts it in place of
 the binary it runs from, and restarts on it in place: same process and port, so
 a login hub stays a login hub and a hub in a terminal keeps the terminal. While
@@ -256,6 +256,36 @@ no token.
 
 After updating from a release without sign-in, restart the hub (`install.sh`
 does it for a login hub) and run `manatomic tasks hub login` once.
+
+Link a project to a Jira Cloud or Azure Boards query by adding `tracker` to its
+entry in `hub.yml`; a running hub picks it up:
+
+```yaml
+projects:
+  - id: shop
+    name: Shop
+    root: /Users/me/shop/manatomic
+    tracker:
+      type: jira
+      url: https://acme.atlassian.net
+      account: me@example.com
+      query: assignee = currentUser() AND sprint in openSprints()
+```
+
+For Azure Boards use `type: azure`, `url: https://dev.azure.com/<organisation>/<project>`
+and a WIQL `query`, without `account`. Then store your own token:
+
+```sh
+manatomic tasks hub board login shop        # asks for the token without showing it
+```
+
+The hub checks the token and the query with the tracker, then keeps the token in
+the macOS Keychain, never in a file. Jira needs an API token without scopes;
+Azure needs a personal access token for one organisation with Work Items read
+and write. Projects on the same site share one token, and unlinking or removing
+the last of them deletes it. Storing tokens needs macOS for now. A `manatomic`
+from before board links drops `tracker` when it writes `hub.yml`, so update every
+copy you have installed first.
 
 A project can switch off what it does not use — sprints, epics, the roadmap,
 the archive, docs, the agents feed or plan approval — in the web UI's Settings
