@@ -35,13 +35,14 @@ the hub keeps itself up to date: with **Update automatically** on (the default,
 a switch in the hub's Settings › Agents), a minute after it starts and then once
 a day it asks this repo for its latest release — one request to
 `https://github.com/manatomic/md-tasks-releases/releases/latest`, the only one
-the hub makes to the internet on its own. It downloads a newer release's binary, checks it
+the hub makes to the internet on its own besides reading the boards you link
+(see below). It downloads a newer release's binary, checks it
 against the release's `SHA256SUMS.txt` and its `--version`, puts it in place of
 the binary it runs from, and restarts on it in place: same process and port, so
 a login hub stays a login hub and a hub in a terminal keeps the terminal. While
 an agent chat the hub started is running, the update waits and tries again
 every 10 minutes. A failed download or check leaves the binary as it was. Switch it off and the hub
-makes no request on its own; **Check now** and **Update now** still work. A hub
+only reads linked boards on its own; **Check now** and **Update now** still work. A hub
 run from source, or on Windows, only shows the latest release and the command
 that updates it.
 
@@ -103,7 +104,8 @@ and `task view` shows it. A task can also name the ticket on a shared board it
 stands for: `task edit MAN-1 --set external=jira:APP-1423` (or
 `external=azure:20417`) sets it, a malformed value such as `APP-1423` is
 refused, `--set external=` removes it, and `task view` and the web UI show it.
-The task keeps its own id, and nothing is read from or sent to the tracker.
+The task keeps its own id, and the command asks no tracker. In a project linked
+to a board of that tracker, the hub then reads the ticket and its new comments.
 Each command's `--help` lists every flag.
 
 A task's attachments are the files beside it in `docs/` that are not
@@ -261,6 +263,9 @@ Link a project to a Jira Cloud or Azure Boards query in the hub's web UI: open
 the project's Settings → Linked board, pick the tracker, fill in the site and the
 query, and save. Then paste your own token there; the section shows who you are
 signed in as, and Test connection checks the token and the query again.
+
+From then on the hub reads the board five seconds after it starts and then every
+five minutes. It only reads: nothing is written to the tracker.
 
 You can also add `tracker` to the project's entry in `hub.yml`; a running hub
 picks it up:
