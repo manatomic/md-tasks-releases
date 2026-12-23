@@ -282,10 +282,11 @@ manatomic tasks hub board login shop        # asks for the token without showing
 The hub checks the token and the query with the tracker, then keeps the token in
 the macOS Keychain, never in a file. Jira needs an API token without scopes;
 Azure needs a personal access token for one organisation with Work Items read
-and write. Projects on the same site share one token, and unlinking or removing
-the last of them deletes it. Storing tokens needs macOS for now. A `manatomic`
-from before board links drops `tracker` when it writes `hub.yml`, so update every
-copy you have installed first.
+and write. Projects on the same Jira site and account, or in the same Azure
+organisation, share one token; unlinking or removing the last of them while the
+hub runs deletes it. Storing tokens needs macOS for now. A `manatomic` from
+before board links drops `tracker` when it writes `hub.yml`, so update every copy
+you have installed first.
 
 A project can switch off what it does not use — sprints, epics, the roadmap,
 the archive, docs, the agents feed or plan approval — in the web UI's Settings
