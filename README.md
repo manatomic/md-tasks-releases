@@ -87,8 +87,10 @@ repeatable pairing with `--ac-verify`), checks (`--check-ac`), unchecks
 (`--edit-ac <n>=<text>`), moves (`--move-ac <from>:<to>`) and sets or removes
 their verify command (`--set-ac-verify <n>=<cmd>`, `--set-ac-verify <n>=` —
 either clears that criterion's evidence) later. After a person walks a manual
-criterion, `task verify MAN-1 --ac 3 --manual --by @me` ticks it and records
-who checked it and when, even with verify switched off.
+criterion, `task verify MAN-1 --ac 3 --manual --by @me` ticks it, records who
+checked it and when, and logs the pass, even with verify switched off. Add
+`--failed "what went wrong"` to record that the check failed instead: the
+criterion is unticked and keeps the failure until the next answer.
 An `--ac` / `--ac-add` value may span lines: the first line is the criterion
 and the rest are its steps, written indented under it in the file and shown
 under it by `task view` and the web UI. A task's Summary — its short PR-ready completion note —
