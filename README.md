@@ -257,8 +257,13 @@ no token.
 After updating from a release without sign-in, restart the hub (`install.sh`
 does it for a login hub) and run `manatomic tasks hub login` once.
 
-Link a project to a Jira Cloud or Azure Boards query by adding `tracker` to its
-entry in `hub.yml`; a running hub picks it up:
+Link a project to a Jira Cloud or Azure Boards query in the hub's web UI: open
+the project's Settings → Linked board, pick the tracker, fill in the site and the
+query, and save. Then paste your own token there; the section shows who you are
+signed in as, and Test connection checks the token and the query again.
+
+You can also add `tracker` to the project's entry in `hub.yml`; a running hub
+picks it up:
 
 ```yaml
 projects:
@@ -273,7 +278,7 @@ projects:
 ```
 
 For Azure Boards use `type: azure`, `url: https://dev.azure.com/<organisation>/<project>`
-and a WIQL `query`, without `account`. Then store your own token:
+and a WIQL `query`, without `account`. To store your token from a terminal:
 
 ```sh
 manatomic tasks hub board login shop        # asks for the token without showing it
