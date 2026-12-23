@@ -102,8 +102,9 @@ and `task view` shows it. Each command's `--help` lists every flag.
 A task's attachments are the files beside it in `docs/` that are not
 markdown — a manual criterion's clip, a screenshot, a log: every file in a
 folder named after the task's id, anywhere under `docs/`
-(`docs/verifications/MAN-1/ac-2.mp4`), where `ac-<n>.<ext>` belongs to
-criterion `<n>`. `task view` lists them in an `Attachments` block (path, type,
+(`docs/verifications/MAN-1/ac-2.mp4`), where `ac-<n>.<ext>` and
+`ac-<n>-<slug>.<ext>` (`ac-2-before.png`) belong to criterion `<n>`, so one
+criterion can have several. `task view` lists them in an `Attachments` block (path, type,
 size, criterion) and prints `clip: <path>` under each criterion walked in the
 task's verification doc — a doc with `type: verification` that the task links
 by its doc key (`--set related="verifications/MAN-1 verification"`), one
