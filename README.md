@@ -423,7 +423,7 @@ where it is. `task verify` runs in the checkout you are in.
 - When two machines changed the same text, both versions are kept and you pick one in
   the hub. When both made a task with the same id, the one that was pushed first keeps
   it; the other gets a new one, and for a day a command that still uses the old id is
-  refused and names the new one.
+  refused and names the new one. `sync` lists the lines where the old id may still mean yours.
 - `manatomic tasks sync` commits, fetches and pushes right now, with or without a hub,
   and `manatomic tasks sync --status` shows what waits, the last sync and the last
   error. The switch in Settings › Task storage, or `auto: false` under `shared:` in the
