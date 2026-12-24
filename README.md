@@ -287,6 +287,12 @@ tab with the ticket's sharing and drafts. A ticket is Local only until you
 switch it to Shared; then the hub drafts a comment when the task's plan is
 approved, its Summary is written or it is done.
 
+On the Board, **Start** on a ticket's card makes its task in the column the ticket
+stands in, and dragging the ticket to another column makes the task there. The
+task gets the ticket's tags as labels, and you as its assignee when the hub's
+settings say who you are. The ticket itself doesn't change. **Undo** removes the
+task again, as long as nobody has touched it.
+
 Reading writes nothing to the tracker: the hub only writes to a ticket when you
 post a comment, with the evidence files you tick, move the ticket with one, or
 click **Assign to me** on an open ticket nobody has, which assigns it to you.
