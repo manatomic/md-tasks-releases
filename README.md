@@ -282,6 +282,7 @@ signed in as, and Test connection checks the token and the query again.
 From then on the hub reads the board five seconds after it starts and then every
 five minutes. Its tickets show on the project's Board, beside your local tasks,
 and under Linked boards in the hub's rail, and ⌘K finds them by key and title.
+The Board opens with your own and unassigned tickets; **Everyone** shows the rest.
 **Start working** copies a ticket into a new local task. That task has a Ticket
 tab with the ticket's sharing and drafts. A ticket is Local only until you
 switch it to Shared; then the hub drafts a comment when the task's plan is
