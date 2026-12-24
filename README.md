@@ -434,7 +434,8 @@ manatomic agents access --apply    # shows them, asks, adds them and keeps a bac
   `permissions.additionalDirectories` and an `Edit(…)` rule for it, and **Codex**
   (`~/.codex/config.toml`) gets it in `writable_roots`. Neither has a setting per
   project, so every session of theirs may then write every shared project's
-  tasks, not only this one's.
+  tasks, not only this one's. A project folder that you moved somewhere else gets
+  its own entry.
 - With that entry, new Codex chats in the hub start in **Workspace access**, which
   asks you, and not in **Auto review**. You can still pick Auto review in each
   chat. The hub's own chats don't need the entry.
