@@ -287,7 +287,10 @@ a comment when the task's plan is approved, its Summary is written or it is
 done.
 
 Reading writes nothing to the tracker: the hub only writes to a ticket when you
-post a comment, with the evidence files you tick, or move the ticket with one.
+post a comment, with the evidence files you tick, move the ticket with one, or
+click **Assign to me** on an open ticket nobody has, which assigns it to you.
+Jira can't tell the hub that a colleague took the ticket in that same moment, and
+then you replace them.
 Files you posted stay on the ticket, also when you discard the draft.
 
 You can also add `tracker` to the project's entry in `hub.yml`; a running hub
