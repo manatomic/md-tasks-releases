@@ -364,6 +364,33 @@ about other writers (exit code 1, the code is in the `--json` error):
 Windows has no such lock: don't let several programs write at the same moment
 there. Editors and Obsidian don't take it either.
 
+### One task folder for every branch and worktree
+
+Task files that travel with the code have a copy in every branch and worktree,
+and the copies drift apart. In a git repo, a new project can keep them in one
+shared folder instead:
+
+```sh
+manatomic tasks init --shared --prefix MAN
+```
+
+The tasks then live on their own branch, `manatomic-tasks`, checked out once per
+clone in `~/.manatomic/projects/<repo>`. Every command finds that folder through
+git, from any worktree or subfolder, and `manatomic tasks config show` prints
+where it is. `task verify` runs in the checkout you are in.
+
+- In another clone the first command sets the folder up. A single-branch clone
+  needs the branch first:
+  `git fetch origin manatomic-tasks:refs/remotes/origin/manatomic-tasks`.
+- Each checkout gets a link, `manatomic`, to the folder, which git ignores. A
+  real `manatomic/` folder on an old branch stays, but no command uses it.
+- When the folder can't be used, for example in an agent's sandbox, commands fail
+  and say what to run. They never fall back to a checkout's copy.
+- Commands don't commit the folder yet: use git there to commit and push. The hub
+  and Herdr don't know about shared folders yet, and moving an existing project
+  isn't supported yet.
+- It needs git 2.31 or later.
+
 ## Agent skills and hooks (Claude Code and Copilot plugin)
 
 This repo is also a [Claude Code](https://claude.com/claude-code) plugin
