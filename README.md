@@ -34,15 +34,16 @@ restart`) so it serves the new version; a failed restart only warns. After that
 the hub keeps itself up to date: with **Update automatically** on (the default,
 a switch in the hub's Settings › Agents), a minute after it starts and then once
 a day it asks this repo for its latest release — one request to
-`https://github.com/manatomic/md-tasks-releases/releases/latest`, the only one
-the hub makes to the internet on its own besides reading the boards you link
-(see below). It downloads a newer release's binary, checks it
+`https://github.com/manatomic/md-tasks-releases/releases/latest`. Besides that
+the hub only reads the boards you link (see below) and syncs projects with a
+[shared task folder](#one-task-folder-for-every-branch-and-worktree) with their own git
+remote on its own. It downloads a newer release's binary, checks it
 against the release's `SHA256SUMS.txt` and its `--version`, puts it in place of
 the binary it runs from, and restarts on it in place: same process and port, so
 a login hub stays a login hub and a hub in a terminal keeps the terminal. While
 an agent chat the hub started is running, the update waits and tries again
 every 10 minutes. A failed download or check leaves the binary as it was. Switch it off and the hub
-only reads linked boards on its own; **Check now** and **Update now** still work. A hub
+only reads linked boards and syncs shared task folders on its own; **Check now** and **Update now** still work. A hub
 run from source, or on Windows, only shows the latest release and the command
 that updates it.
 
@@ -411,12 +412,22 @@ where it is. `task verify` runs in the checkout you are in.
 - Changes there commit themselves, on `manatomic-tasks` only: the hub does it a few
   seconds after any change, and without a hub each command that writes does. So you
   and your agents never commit task files in a shared project.
-- `manatomic tasks sync` commits right now, and `manatomic tasks sync --status` shows
-  what waits, the last commit and the last error. `auto: false` under `shared:` in
-  the folder's `config.yml` switches the automatic commits off.
+- The hub contacts the project's own git remote every 2 minutes, by itself, and after
+  each commit: it fetches what your other machines pushed, merges it and pushes
+  `manatomic-tasks`. The remote branch is never overwritten, and no other branch goes
+  along. A public repo publishes its tasks that way. When it can't, the project says
+  why and what to do. The hub never asks for a password: your ssh key has to be in the
+  agent (`ssh-add`), or git has to remember the login (`gh auth setup-git`).
+- When two machines changed the same text, both versions are kept and you pick one in
+  the hub. When both made a task with the same id, the one that was pushed first keeps
+  it; the other gets a new one, and for a day a command that still uses the old id is
+  refused and names the new one.
+- `manatomic tasks sync` commits, fetches and pushes right now, with or without a hub,
+  and `manatomic tasks sync --status` shows what waits, the last sync and the last
+  error. The switch in Settings › Task storage, or `auto: false` under `shared:` in the
+  folder's `config.yml`, stops the automatic commits and pushes on all your machines.
 - Files whose name starts with a dot, links and files over 50 MB stay out; `sync`
-  names them. Nothing is pushed yet: use git there for that. Moving an existing
-  project isn't supported yet.
+  names them. Moving an existing project isn't supported yet.
 - It needs git 2.31 or later.
 
 The folder is outside the checkout your agents work in, so Claude Code and
