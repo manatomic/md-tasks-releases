@@ -265,7 +265,8 @@ query, and save. Then paste your own token there; the section shows who you are
 signed in as, and Test connection checks the token and the query again.
 
 From then on the hub reads the board five seconds after it starts and then every
-five minutes. It only reads: nothing is written to the tracker.
+five minutes. Reading writes nothing to the tracker: the hub only writes to a
+ticket when you post a comment, or move the ticket with one.
 
 You can also add `tracker` to the project's entry in `hub.yml`; a running hub
 picks it up:
