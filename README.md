@@ -364,6 +364,20 @@ about other writers (exit code 1, the code is in the `--json` error):
 Windows has no such lock: don't let several programs write at the same moment
 there. Editors and Obsidian don't take it either.
 
+### Two versions of a text
+
+When two machines change the same plan, description or doc, a merge can't know
+which one is right, so it keeps two versions: the later one stays, and the other
+one is a doc in `docs/conflicts/`. The task, doc or decision is then in **Needs
+you** in the web UI until you pick one, also when the task is done. Its page
+shows both texts with the lines that differ marked: **Keep this one** or **Use
+the other** settles it, and a task's decision log says who picked what. A plan
+that both machines changed needs your approval again. When a text changed since
+the page showed it, nothing is overwritten: you see the new one and pick again.
+
+`task view` says that a second version exists and where it is, so agents know
+that they should wait for your pick.
+
 ### One task folder for every branch and worktree
 
 Task files that travel with the code have a copy in every branch and worktree,
