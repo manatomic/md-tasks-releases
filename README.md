@@ -324,12 +324,14 @@ Every command takes `--root <dir>` to point at a different data root and
 `--json` for JSON output (plain text is the default). `manatomic tasks --help`
 lists all commands; each command has its own `--help`.
 
-`task verify` runs the commands, and reads the evidence's commit sha, in the
-folder holding the data root (`<repo>/manatomic` → `<repo>`). When the data root
+`task verify` runs the commands, and reads the evidence's commit sha and branch,
+in the folder holding the data root (`<repo>/manatomic` → `<repo>`). When the data root
 lives outside the repo (e.g. a shared `--root ~/Documents/tasks`), pass
-`--cwd <repo root>` — or `--cwd .` from the clone's root — so commands and the
-sha come from that repo. The web UI's Verify buttons always run in the folder
-holding the data root.
+`--cwd <repo root>` — or `--cwd .` from the clone's root — so commands, sha and
+branch come from that repo. The web UI's Verify buttons always run in the folder
+holding the data root. `task view` prints each command's last run, for example
+`evidence: pass by @me at 2026-12-24T10:30:00Z (abc1234 on feat/login)`, and
+`branch:`, the branch of the newest one: where the task's code is.
 
 ## Agent skills and hooks (Claude Code and Copilot plugin)
 
