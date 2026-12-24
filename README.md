@@ -429,8 +429,51 @@ where it is. `task verify` runs in the checkout you are in.
   error. The switch in Settings › Task storage, or `auto: false` under `shared:` in the
   folder's `config.yml`, stops the automatic commits and pushes on all your machines.
 - Files whose name starts with a dot, links and files over 50 MB stay out; `sync`
-  names them. Moving an existing project isn't supported yet.
+  names them.
 - It needs git 2.31 or later.
+
+A project that already has tasks can move there too. It has them in many copies,
+on branches and as edits in worktrees, and this brings all of them together:
+
+```sh
+manatomic tasks share              # what every copy has and what would happen; changes nothing
+manatomic tasks share --apply      # saves every copy, asks, and makes the switch
+manatomic tasks share --next       # then: the commands for each branch and worktree
+manatomic tasks share --collect    # brings in what someone still wrote to an old copy
+```
+
+- Update the CLI and the hub first, and run it in the main checkout.
+- A branch that was landed already, by merge or rebase, brings no second task and
+  moves no status back. When two copies changed the same text, both versions are
+  kept and you pick one in the hub.
+- Two different tasks with one id both stay, and one gets a new id. The report
+  says which, and `--keep "MAN-150=<file name>"` chooses the other one.
+- Branches that only the remote has, and stashes, are listed; `--include <ref>`
+  adds one. `--exclude <ref>` leaves a branch or a checkout out.
+- It warns when the remote is public, when code reads files in the task folder, and
+  about agents without access and sessions that run.
+- No branch, commit or file in a checkout changes. Every copy is saved in
+  `~/.manatomic/backups`, which nothing deletes.
+- It pushes the tasks. `--no-push` uses no network and turns the automatic commits
+  and pushes off; the switch in Settings › Task storage turns them on.
+- Restart agent sessions that were running: they still use the old copy.
+- In another clone, `manatomic tasks share --collect` brings in what only that one has.
+
+To go back, put the tasks into the code again on your default branch, with the hub
+stopped (`manatomic tasks config show` prints the folder):
+
+```sh
+manatomic tasks sync
+rm manatomic
+git read-tree --prefix=manatomic/ -u manatomic-tasks
+git commit -m "chore: move the tasks back"
+git worktree remove ~/.manatomic/projects/<repo>
+git branch -m manatomic-tasks manatomic-tasks-old
+git push origin --delete manatomic-tasks
+```
+
+Then delete `shared:` from `manatomic/config.yml` and the link in every other checkout.
+In each other clone remove the worktree, rename the branch and run `git fetch --prune`.
 
 The folder is outside the checkout your agents work in, so Claude Code and
 Copilot ask at every task edit, and Codex's sandbox refuses it. Agents that you
