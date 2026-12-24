@@ -331,7 +331,9 @@ lives outside the repo (e.g. a shared `--root ~/Documents/tasks`), pass
 branch come from that repo. The web UI's Verify buttons always run in the folder
 holding the data root. `task view` prints each command's last run, for example
 `evidence: pass by @me at 2026-12-24T10:30:00Z (abc1234 on feat/login)`, and
-`branch:`, the branch of the newest one: where the task's code is.
+`branch:`, the branch of the newest one: where the task's code is. If your task
+has its own `branch` field, that one keeps the name and the other line is
+`evidence branch:`.
 
 Several agents can create and edit tasks at once: the commands that write, and
 the hub, take turns, so ids stay unique and no edit is lost. Two errors tell you
