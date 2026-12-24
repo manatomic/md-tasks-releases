@@ -340,11 +340,14 @@ the hub, take turns, so ids stay unique and no edit is lost. Two errors tell you
 about other writers (exit code 1, the code is in the `--json` error):
 
 - `locked`: another program kept the data root for 10 seconds. Nothing was
-  written; run the command again. A program that crashed never blocks others.
+  written; run the command again. (`task verify` writes after each command, so
+  evidence it already recorded stays.) A program that crashed never blocks others.
 - `duplicate-id`: two files have the same task id, for example after a merge, or
   the name of a new doc is taken. The message names the files. `task list`,
   `task view`, `search` and the web UI warn about a doubled id, and nothing
-  writes to it until each file has its own.
+  writes to it until each file has its own or the leftover copies are deleted.
+  Conflict copies from Dropbox, Syncthing and manatomic notes only get the
+  warning; the original stays writable.
 
 Windows has no such lock: don't let several programs write at the same moment
 there. Editors and Obsidian don't take it either.
