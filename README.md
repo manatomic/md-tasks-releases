@@ -78,6 +78,7 @@ manatomic tasks task verify MAN-1 --by @me     # run AC verify commands, record 
 manatomic tasks task wait MAN-1 --plan-approved # block until a person approves the plan (or --answer: answers the agent's question)
 manatomic tasks task archive MAN-1 --by @me    # move it to tasks/archive/, read-only
 manatomic tasks task restore MAN-1             # bring it back
+manatomic tasks task renumber MAN-1 --dry-run  # what a new id would change
 ```
 
 Acceptance criteria travel with the task: `task create` takes repeatable
@@ -130,6 +131,16 @@ takes every Done task last updated more than 30 days ago, and `task archive
 its epic, and is read-only until `task restore <id>`; `task list` and `search`
 leave it out unless you pass `--include-archived` (`task list --archived` lists
 only archived tasks). Nothing archives on its own.
+
+`task renumber <id>` gives a task a new id and takes along its file name, its
+attachments, its verification doc and the links and mentions in your other
+tasks, docs and decisions; its log says what the old id was. It prints the new
+id and the mentions it left alone, such as ids in code or in a verify command.
+When two tasks have the same id, for example after a merge, say which one moves
+with `--file "<file name>"`; a mention that could mean either task is then
+listed for you instead of changed. `--to <id>` picks the new id, `--dry-run`
+shows the change first, and a renumber that was stopped is finished by running
+it again. `decision renumber` does the same for a decision.
 
 Docs and decision records follow the same pattern: `manatomic tasks doc
 create|list|view` and `manatomic tasks decision create|list|view`. Search
@@ -345,7 +356,8 @@ about other writers (exit code 1, the code is in the `--json` error):
 - `duplicate-id`: two files have the same task id, for example after a merge, or
   the name of a new doc is taken. The message names the files. `task list`,
   `task view`, `search` and the web UI warn about a doubled id, and nothing
-  writes to it until each file has its own or the leftover copies are deleted.
+  writes to it until each file has its own (`task renumber`) or the leftover
+  copies are deleted.
   Conflict copies from Dropbox, Syncthing and manatomic notes only get the
   warning; the original stays writable.
 
