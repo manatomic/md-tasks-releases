@@ -412,6 +412,32 @@ where it is. `task verify` runs in the checkout you are in.
   an existing project isn't supported yet.
 - It needs git 2.31 or later.
 
+The folder is outside the checkout your agents work in, so Claude Code and
+Copilot ask at every task edit, and Codex's sandbox refuses it. Agents that you
+start from the hub get access to their own project's folder. For sessions you
+start yourself, one command shows what each installed agent needs, and adds it
+after your yes:
+
+```sh
+manatomic agents access            # what each agent may do, and the exact entries it needs
+manatomic agents access --apply    # shows them, asks, adds them and keeps a backup
+```
+
+- **Claude Code** (`~/.claude/settings.json`) gets `~/.manatomic/projects` in
+  `permissions.additionalDirectories` and an `Edit(…)` rule for it, and **Codex**
+  (`~/.codex/config.toml`) gets it in `writable_roots`. Neither has a setting per
+  project, so every session of theirs may then write every shared project's
+  tasks, not only this one's.
+- With that entry, new Codex chats in the hub start in **Workspace access**, which
+  asks you, and not in **Auto review**. You can still pick Auto review in each
+  chat. The hub's own chats don't need the entry.
+- **Copilot** (`~/.copilot/permissions-config.json`) gets this project's folder,
+  for sessions in this repo: run the command in each shared project. Copilot also
+  loads skills and agents from a `.github` folder in there.
+- **OpenCode** may write there by default. The command prints an entry only when
+  one of your own rules asks.
+- An agent in a sandbox can write the task files but not commit them.
+
 ## Agent skills and hooks (Claude Code and Copilot plugin)
 
 This repo is also a [Claude Code](https://claude.com/claude-code) plugin
