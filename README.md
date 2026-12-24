@@ -384,8 +384,9 @@ where it is. `task verify` runs in the checkout you are in.
   `git fetch origin manatomic-tasks:refs/remotes/origin/manatomic-tasks`.
 - Each checkout gets a link, `manatomic`, to the folder, which git ignores. A
   real `manatomic/` folder on an old branch stays, but no command uses it.
-- When the folder can't be used, for example in an agent's sandbox, commands fail
-  and say what to run. They never fall back to a checkout's copy.
+- When the folder can't be used, or the repo's git folder can't be read, for
+  example in an agent's sandbox, commands fail and say what to run. They never
+  fall back to a checkout's copy.
 - Commands don't commit the folder yet: use git there to commit and push. The hub
   and Herdr don't know about shared folders yet, and moving an existing project
   isn't supported yet.
