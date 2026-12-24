@@ -333,6 +333,20 @@ holding the data root. `task view` prints each command's last run, for example
 `evidence: pass by @me at 2026-12-24T10:30:00Z (abc1234 on feat/login)`, and
 `branch:`, the branch of the newest one: where the task's code is.
 
+Several agents can create and edit tasks at once: the commands that write, and
+the hub, take turns, so ids stay unique and no edit is lost. Two errors tell you
+about other writers (exit code 1, the code is in the `--json` error):
+
+- `locked`: another program kept the data root for 10 seconds. Nothing was
+  written; run the command again. A program that crashed never blocks others.
+- `duplicate-id`: two files have the same task id, for example after a merge, or
+  the name of a new doc is taken. The message names the files. `task list`,
+  `task view`, `search` and the web UI warn about a doubled id, and nothing
+  writes to it until each file has its own.
+
+Windows has no such lock: don't let several programs write at the same moment
+there. Editors and Obsidian don't take it either.
+
 ## Agent skills and hooks (Claude Code and Copilot plugin)
 
 This repo is also a [Claude Code](https://claude.com/claude-code) plugin
