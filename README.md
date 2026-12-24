@@ -437,7 +437,7 @@ on branches and as edits in worktrees, and this brings all of them together:
 
 ```sh
 manatomic tasks share              # what every copy has and what would happen; changes nothing
-manatomic tasks share --apply      # saves every copy, asks, and makes the switch
+manatomic tasks share --apply      # asks, saves every copy, and makes the switch
 manatomic tasks share --next       # then: the commands for each branch and worktree
 manatomic tasks share --collect    # brings in what someone still wrote to an old copy
 ```
@@ -449,7 +449,8 @@ manatomic tasks share --collect    # brings in what someone still wrote to an ol
 - Two different tasks with one id both stay, and one gets a new id. The report
   says which, and `--keep "MAN-150=<file name>"` chooses the other one.
 - Branches that only the remote has, and stashes, are listed; `--include <ref>`
-  adds one. `--exclude <ref>` leaves a branch or a checkout out.
+  adds one. `--exclude <ref>` leaves a branch or a checkout out. After the switch,
+  `--collect --include <ref>` still brings it in.
 - It warns when the remote is public, when code reads files in the task folder, and
   about agents without access and sessions that run.
 - No branch, commit or file in a checkout changes. Every copy is saved in
