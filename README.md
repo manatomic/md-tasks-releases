@@ -408,8 +408,15 @@ where it is. `task verify` runs in the checkout you are in.
   reach that agent. **Run** on a task runs in the checkout of the session that
   works on it, and says which one.
 - Update the CLI and the hub together: an older one uses a checkout's old copy.
-- Commands don't commit the folder yet: use git there to commit and push. Moving
-  an existing project isn't supported yet.
+- Changes there commit themselves, on `manatomic-tasks` only: the hub does it a few
+  seconds after any change, and without a hub each command that writes does. So you
+  and your agents never commit task files in a shared project.
+- `manatomic tasks sync` commits right now, and `manatomic tasks sync --status` shows
+  what waits, the last commit and the last error. `auto: false` under `shared:` in
+  the folder's `config.yml` switches the automatic commits off.
+- Files whose name starts with a dot, links and files over 50 MB stay out; `sync`
+  names them. Nothing is pushed yet: use git there for that. Moving an existing
+  project isn't supported yet.
 - It needs git 2.31 or later.
 
 The folder is outside the checkout your agents work in, so Claude Code and
