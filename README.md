@@ -458,18 +458,22 @@ manatomic tasks share --collect    # brings in what someone still wrote to an ol
   moves no status back. When two copies changed the same text, both versions are
   kept and you pick one in the hub.
 - Two different tasks with one id both stay, and one gets a new id. The report
-  says which, and `--keep "MAN-150=<file name>"` chooses the other one.
+  says which, and where a text still says the old id and may mean the other one.
+  `--keep "MAN-150=<file name>"` chooses who keeps it.
 - Branches that only the remote has, and stashes, are listed; `--include <ref>`
   adds one. `--exclude <ref>` leaves a branch or a checkout out. After the switch,
   `--collect --include <ref>` still brings it in.
-- It warns when the remote is public, when code reads files in the task folder, and
-  about agents without access and sessions that run.
+- It warns when the remote is public, when files come in that git ignores today, when
+  code reads files in the task folder, and about agents without access and sessions
+  that run.
 - No branch, commit or file in a checkout changes. Every copy is saved in
   `~/.manatomic/backups`, which nothing deletes.
 - It pushes the tasks. `--no-push` uses no network and turns the automatic commits
   and pushes off; the switch in Settings › Task storage turns them on.
 - Restart agent sessions that were running: they still use the old copy.
 - In another clone, `manatomic tasks share --collect` brings in what only that one has.
+  `--collect` first gets what other clones brought in, and pushes at the end unless
+  the automatic pushes are off.
 
 To go back, put the tasks into the code again on your default branch, with the hub
 stopped (`manatomic tasks config show` prints the folder):
