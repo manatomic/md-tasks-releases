@@ -174,7 +174,10 @@ manatomic tasks hub set-path api ../api-v2     # point it at another data root
 
 A project's id is its repo folder name as a slug (`-2`, `-3`, … when taken),
 and its name is the folder name unless `--name` is given. `hub list` marks a
-project `unavailable` when its folder no longer has a `config.yml`. Once
+project `unavailable` when its folder no longer has a `config.yml`. A project
+with [one shared task folder](#one-task-folder-for-every-branch-and-worktree) is
+added once, from any of its worktrees; `hub list --json` also says where its
+tasks are (`dataRoot`) and where its agents start (`repo`). Once
 `hub.yml` exists, `manatomic tasks init` adds each new data root to it
 automatically; `init` never creates the file itself.
 
@@ -401,9 +404,12 @@ where it is. `task verify` runs in the checkout you are in.
 - When the folder can't be used, or the repo's git folder can't be read, for
   example in an agent's sandbox, commands fail and say what to run. They never
   fall back to a checkout's copy.
-- Commands don't commit the folder yet: use git there to commit and push. The hub
-  and Herdr don't know about shared folders yet, and moving an existing project
-  isn't supported yet.
+- The hub shows this folder whichever worktree an agent works in, and your answers
+  reach that agent. **Run** on a task runs in the checkout of the session that
+  works on it, and says which one.
+- Update the CLI and the hub together: an older one uses a checkout's old copy.
+- Commands don't commit the folder yet: use git there to commit and push. Moving
+  an existing project isn't supported yet.
 - It needs git 2.31 or later.
 
 ## Agent skills and hooks (Claude Code and Copilot plugin)
