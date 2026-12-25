@@ -99,7 +99,10 @@ and the rest are its steps, written indented under it in the file and shown
 under it by `task view` and the web UI. A task's Summary — its short PR-ready completion note —
 is replaced with `task edit --summary` or extended with repeatable
 `--append-summary` flags (one paragraph per use), so progress notes can be
-added without resending the existing text. A task's deadline is the day it is
+added without resending the existing text. The decision log grows with
+`task edit --log <plan|decision|progress> --author @me --message "text"`; the
+group is repeatable, and each `--log` writes its own entry, in flag order, with
+the `--author` and `--message` that follow it. A task's deadline is the day it is
 due, a date-only key: `task edit MAN-1 --set deadline=2026-11-02` sets it, an
 impossible date such as `2026-02-31` is refused, `--set deadline=` removes it,
 and `task view` shows it. A task can also name the ticket on a shared board it
