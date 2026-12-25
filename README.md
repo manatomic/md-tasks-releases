@@ -461,7 +461,15 @@ manatomic tasks share --next       # then: the commands for each branch and work
 manatomic tasks share --collect    # brings in what someone still wrote to an old copy
 ```
 
-- Update the CLI and the hub first, and run it in the main checkout.
+- Update the CLI and the hub first, and run it in the main checkout. The plugin's
+  skill `md-tasks:move-to-shared-folder` does all of it with you, also for a folder
+  without git.
+- A name that starts with a dot, such as `.tasks`, has to change first: `git mv .tasks
+  manatomic` on the default branch. The report, `--next` and `--collect` name each
+  branch or checkout that still has the old name and something of its own; rename the
+  folder there too, and commit that. After the switch, delete a link with the new name
+  there first (`rm manatomic`, without a slash at the end). When the new folder is there
+  too, move the files over instead.
 - A branch that was landed already, by merge or rebase, brings no second task and
   moves no status back. When two copies changed the same text, both versions are
   kept and you pick one in the hub.
@@ -500,14 +508,16 @@ git update-ref -d refs/remotes/origin/manatomic-tasks
 
 Until the next step is done, don't fetch there: the next command would set the folder up
 again. In this clone, in the main checkout, on the default branch and with its latest
-commits:
+commits. When your task folder has another name than `manatomic`, change it in the
+first line, and only there:
 
 ```sh
+folder=manatomic
 manatomic tasks sync &&
-git rm -r --quiet --ignore-unmatch manatomic &&
-{ find manatomic -type d -empty -delete 2>/dev/null; rm -f manatomic; } &&
-git read-tree --prefix=manatomic/ -u manatomic-tasks &&
-git commit --quiet -m "chore: move the tasks back" -- manatomic &&
+git rm -r --quiet --ignore-unmatch "$folder" &&
+{ find "$folder" -type d -empty -delete 2>/dev/null; rm -f "$folder"; } &&
+git read-tree --prefix="$folder/" -u manatomic-tasks &&
+git commit --quiet -m "chore: move the tasks back" -- "$folder" &&
 git push origin HEAD &&
 git worktree remove "$(git for-each-ref --format='%(worktreepath)' refs/heads/manatomic-tasks)" &&
 git push origin --delete manatomic-tasks &&
@@ -520,9 +530,9 @@ and `rm` stop when an old folder there has changes or files that git doesn't hav
 them in with `manatomic tasks share --collect`, then move them away. Without a remote,
 leave out the lines with `origin`.
 
-Then delete `shared:` from `manatomic/config.yml` and commit that, delete `manatomic` in
-every other checkout where it is still a link, get the default branch there, and start
-the hubs again. When `git branch --list -a '*manatomic-tasks'` prints nothing, a clone
+Then delete `shared:` from the task folder's `config.yml` and commit that, delete the task
+folder in every other checkout where it is still a link, get the default branch there, and start
+the hubs again. A folder with another name than `manatomic` needs `--root` again. When `git branch --list -a '*manatomic-tasks'` prints nothing, a clone
 doesn't share the project any more.
 
 If the branch comes back, a clone was forgotten, and every clone that has fetched since
@@ -535,7 +545,7 @@ shares the project again:
   all again.
 - In the forgotten clone, delete `manatomic` where it is a link and get the default
   branch. What was written there since the switch back is not in the code, but on its
-  branch `manatomic-tasks-old-…`: `git diff --name-status HEAD:manatomic
+  branch `manatomic-tasks-old-…`: `git diff --name-status HEAD:<task folder>
   manatomic-tasks-old-…` lists what differs. Copy that over by hand; a task whose id the
   code has too needs a new one (`manatomic tasks task renumber`).
 
@@ -597,6 +607,11 @@ Skills:
   [backlog.md](https://backlog.md) data root (`backlog/`) into a manatomic
   data root: ids, epics, acceptance criteria, comments-to-decision-log and
   docs, with `backlog/` removed only after the result checks out.
+- `md-tasks:move-to-shared-folder` — moves a project's tasks to the
+  [shared folder](#one-task-folder-for-every-branch-and-worktree) in
+  `~/.manatomic` with you, one question at a time: from a code repo with many
+  branches, a repo of their own, a folder like `.tasks`, or a plain folder
+  without git such as `~/Documents/my-project/backlog`.
 
 Hooks: the plugin's Claude Code and Copilot hooks tell `manatomic tasks hub`
 when a session starts, works, waits on a permission, stops and ends — in
