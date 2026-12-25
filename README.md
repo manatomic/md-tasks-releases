@@ -354,8 +354,9 @@ lists all commands; each command has its own `--help`.
 in the folder holding the data root (`<repo>/manatomic` → `<repo>`). When the data root
 lives outside the repo (e.g. a shared `--root ~/Documents/tasks`), pass
 `--cwd <repo root>` — or `--cwd .` from the clone's root — so commands, sha and
-branch come from that repo. The web UI's Verify buttons always run in the folder
-holding the data root. `task view` prints each command's last run, for example
+branch come from that repo. The web UI's Run buttons run in the folder holding the
+data root, and in a project with a shared folder in the checkout of the session that
+works on the task. `task view` prints each command's last run, for example
 `evidence: pass by @me at 2026-12-24T10:30:00Z (abc1234 on feat/login)`, and
 `branch:`, the branch of the newest one: where the task's code is. If your task
 has its own `branch` field, that one keeps the name and the other line is
