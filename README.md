@@ -420,7 +420,7 @@ where it is. `task verify` runs in the checkout you are in.
   `manatomic tasks sync --status` and the project's card name the checkouts that
   still have one.
 - A repo has one shared folder. Another project in it, such as `apps/web/manatomic`,
-  stays as it is, and commands in `apps/web` use it.
+  stays as it is, and commands in `apps/web` use it. Give it a prefix of its own.
 - When the folder can't be used, or the repo's git folder can't be read, for
   example in an agent's sandbox, commands fail and say what to run. They never
   fall back to a checkout's copy.
