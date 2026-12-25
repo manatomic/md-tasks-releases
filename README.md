@@ -492,7 +492,7 @@ at login). Then, in the main checkout of every other clone:
 ```sh
 manatomic tasks sync &&
 git worktree remove "$(git for-each-ref --format='%(worktreepath)' refs/heads/manatomic-tasks)" &&
-git branch -m manatomic-tasks manatomic-tasks-old &&
+git branch -m manatomic-tasks "manatomic-tasks-old-$(date +%Y%m%d-%H%M%S)" &&
 git update-ref -d refs/remotes/origin/manatomic-tasks
 ```
 
@@ -508,9 +508,9 @@ git read-tree --prefix=manatomic/ -u manatomic-tasks &&
 git commit --quiet -m "chore: move the tasks back" -- manatomic &&
 git push origin HEAD &&
 git worktree remove "$(git for-each-ref --format='%(worktreepath)' refs/heads/manatomic-tasks)" &&
-git branch -m manatomic-tasks manatomic-tasks-old &&
 git push origin --delete manatomic-tasks &&
-git update-ref -d refs/remotes/origin/manatomic-tasks
+git update-ref -d refs/remotes/origin/manatomic-tasks &&
+git branch -m manatomic-tasks "manatomic-tasks-old-$(date +%Y%m%d-%H%M%S)"
 ```
 
 A line that fails stops the rest: solve what it says, and go on from that line. `git rm`
@@ -522,6 +522,20 @@ Then delete `shared:` from `manatomic/config.yml` and commit that, delete `manat
 every other checkout where it is still a link, get the default branch there, and start
 the hubs again. When `git branch --list -a '*manatomic-tasks'` prints nothing, a clone
 doesn't share the project any more.
+
+If the branch comes back, a clone was forgotten, and every clone that has fetched since
+shares the project again:
+
+- Stop the hubs again, and run the first block in the forgotten clone and in every clone
+  where that command prints something, this one too. It takes only the shared folder
+  away, not the tasks in the code.
+- Only then run `git push origin --delete manatomic-tasks` in one of them, and check them
+  all again.
+- In the forgotten clone, delete `manatomic` where it is a link and get the default
+  branch. What was written there since the switch back is not in the code, but on its
+  branch `manatomic-tasks-old-…`: `git diff --name-status HEAD:manatomic
+  manatomic-tasks-old-…` lists what differs. Copy that over by hand; a task whose id the
+  code has too needs a new one (`manatomic tasks task renumber`).
 
 The folder is outside the checkout your agents work in, so Claude Code and
 Copilot ask at every task edit, and Codex's sandbox refuses it. Agents that you
