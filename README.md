@@ -473,23 +473,47 @@ manatomic tasks share --collect    # brings in what someone still wrote to an ol
 - Restart agent sessions that were running: they still use the old copy.
 - In another clone, `manatomic tasks share --collect` brings in what only that one has.
   `--collect` first gets what other clones brought in, and pushes at the end unless
-  the automatic pushes are off.
+  the automatic pushes are off. It asks before it shares files that git ignores
+  in the old copy; without a terminal that needs `--yes`.
 
-To go back, put the tasks into the code again on your default branch, with the hub
-stopped (`manatomic tasks config show` prints the folder):
+To go back, put the tasks into the code again. A clone or hub that still shares the
+project brings the branch back, so the other clones come first and the remote branch
+last. Stop the hub on every machine (`manatomic tasks hub autostart off` when it starts
+at login). Then, in the main checkout of every other clone:
 
 ```sh
-manatomic tasks sync
-rm manatomic
-git read-tree --prefix=manatomic/ -u manatomic-tasks
-git commit -m "chore: move the tasks back"
-git worktree remove ~/.manatomic/projects/<repo>
-git branch -m manatomic-tasks manatomic-tasks-old
-git push origin --delete manatomic-tasks
+manatomic tasks sync &&
+git worktree remove "$(git for-each-ref --format='%(worktreepath)' refs/heads/manatomic-tasks)" &&
+git branch -m manatomic-tasks manatomic-tasks-old &&
+git update-ref -d refs/remotes/origin/manatomic-tasks
 ```
 
-Then delete `shared:` from `manatomic/config.yml` and the link in every other checkout.
-In each other clone remove the worktree, rename the branch and run `git fetch --prune`.
+Until the next step is done, don't fetch there: the next command would set the folder up
+again. In this clone, in the main checkout, on the default branch and with its latest
+commits:
+
+```sh
+manatomic tasks sync &&
+git rm -r --quiet --ignore-unmatch manatomic &&
+{ find manatomic -type d -empty -delete 2>/dev/null; rm -f manatomic; } &&
+git read-tree --prefix=manatomic/ -u manatomic-tasks &&
+git commit --quiet -m "chore: move the tasks back" -- manatomic &&
+git push origin HEAD &&
+git worktree remove "$(git for-each-ref --format='%(worktreepath)' refs/heads/manatomic-tasks)" &&
+git branch -m manatomic-tasks manatomic-tasks-old &&
+git push origin --delete manatomic-tasks &&
+git update-ref -d refs/remotes/origin/manatomic-tasks
+```
+
+A line that fails stops the rest: solve what it says, and go on from that line. `git rm`
+and `rm` stop when an old folder there has changes or files that git doesn't have: bring
+them in with `manatomic tasks share --collect`, then move them away. Without a remote,
+leave out the lines with `origin`.
+
+Then delete `shared:` from `manatomic/config.yml` and commit that, delete `manatomic` in
+every other checkout where it is still a link, get the default branch there, and start
+the hubs again. When `git branch --list -a '*manatomic-tasks'` prints nothing, a clone
+doesn't share the project any more.
 
 The folder is outside the checkout your agents work in, so Claude Code and
 Copilot ask at every task edit, and Codex's sandbox refuses it. Agents that you
