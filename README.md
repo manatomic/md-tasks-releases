@@ -413,9 +413,14 @@ where it is. `task verify` runs in the checkout you are in.
 
 - In another clone the first command sets the folder up. A single-branch clone
   needs the branch first:
-  `git fetch origin manatomic-tasks:refs/remotes/origin/manatomic-tasks`.
+  `git fetch origin manatomic-tasks:refs/remotes/origin/manatomic-tasks`, both
+  times with your remote's name when it isn't `origin`.
 - Each checkout gets a link, `manatomic`, to the folder, which git ignores. A
   real `manatomic/` folder on an old branch stays, but no command uses it.
+  `manatomic tasks sync --status` and the project's card name the checkouts that
+  still have one.
+- A repo has one shared folder. Another project in it, such as `apps/web/manatomic`,
+  stays as it is, and commands in `apps/web` use it.
 - When the folder can't be used, or the repo's git folder can't be read, for
   example in an agent's sandbox, commands fail and say what to run. They never
   fall back to a checkout's copy.
@@ -473,6 +478,8 @@ manatomic tasks share --collect    # brings in what someone still wrote to an ol
   and pushes off; the switch in Settings › Task storage turns them on.
 - Restart agent sessions that were running: they still use the old copy.
 - In another clone, `manatomic tasks share --collect` brings in what only that one has.
+  Until then a command that would write to an id that is another task in your
+  checkout's old copy is refused.
   `--collect` first gets what other clones brought in, and pushes at the end unless
   the automatic pushes are off. It asks before it shares files that git ignores
   in the old copy; without a terminal that needs `--yes`.
