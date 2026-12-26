@@ -812,9 +812,9 @@ synced with https://sync.example.com: 0 files sent, 2 brought
 ```
 
 No command uses the folder before it is whole. When the first sync was stopped, run
-it again, and it goes on. When it says that nobody has sent the project yet, sync
-first on the machine that has the tasks, or look whether this one has the login key
-of another vault.
+it again, and it goes on. When it says that your tasks vault doesn't have the
+project, sync first on the machine that has the tasks, or look whether this one has
+the login key of another vault.
 
 - When two machines changed the same text, both versions are kept and you pick one
   in the hub. When both made a task with the same id, the one that was synced first
@@ -828,7 +828,8 @@ of another vault.
   the reason. A `.gitignore` in the folder does nothing: the files that it names
   are sent too.
 - The server has the files readable, not encrypted: whoever runs it can read your
-  tasks.
+  tasks. When it was put back to an older backup, the next `sync` on each machine
+  sends again what it lost, and says so.
 - You and your agents can go on while a sync runs. One that was stopped halfway is
   finished by the next command that writes, or by the next sync.
 
@@ -859,8 +860,9 @@ to do, and with `--json` the error has one of these codes (exit code 1):
 - `offline`: the server gave no answer. The next sync sends what you wrote.
 - `locked`: another program writes in the folder, or syncs it. Run it again.
 - `read-only`: a sandbox. Run it in a normal terminal.
-- `sync-failed`: anything else. When it says that the server has lost this project,
-  look first whether this machine has the key of another vault.
+- `sync-failed`: anything else. When it says that your vault doesn't have the
+  project, look first whether this machine has the key of another vault: with that
+  one, sending the tasks again puts them where your other machines don't look.
 
 ## Agent skills and hooks (Claude Code and Copilot plugin)
 
