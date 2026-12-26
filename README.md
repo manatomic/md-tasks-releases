@@ -602,8 +602,8 @@ id: "2gB-IwpNDo3uQK-YZ5A8iA"
 server: "https://sync.example.com"
 ```
 
-It is for a new project: one that has tasks already can't move to a sync server
-yet, and nothing changes when you try. Much is as in any [shared
+A project that has tasks already [takes them
+along](#share-a-project-that-already-has-tasks). Much is as in any [shared
 folder](#one-task-folder-for-every-branch-and-worktree): the link `manatomic`,
 `task verify` in your checkout, and the access your agents need. This is
 different:
@@ -668,6 +668,49 @@ and delete the clone's note again. At the end move the task folder out of
 `~/.manatomic/projects`, keep it as a backup, and start the hub again. When you
 later check out a branch that still has `.manatomic.yml`, commands fail in the
 whole clone: delete the file on that branch, and the clone's note once more.
+
+### Share a project that already has tasks
+
+Go to the checkout whose tasks are the right ones, usually the main one with the
+latest commits of the default branch, and leave out `--prefix`: the tasks have one.
+
+```sh
+manatomic tasks init --shared --server https://sync.example.com
+manatomic tasks init --shared --server https://sync.example.com --root backlog    # when the folder isn't called manatomic
+```
+
+The copy in that checkout becomes the shared folder, with every edit that isn't
+committed yet. A folder that `--root` names has to be right at the top of the
+checkout, and the link in each checkout then has its name.
+
+**Nothing in the repo is deleted, staged or committed.** The files are copied, and
+`.manatomic.yml` is the only new one. From then on every command in every worktree
+uses the shared folder. When `init` fails or is stopped, the project stays as it
+was.
+
+- **What is copied** is what git tracks in the folder, and new files that git
+  doesn't ignore. `init` names each file that it leaves behind, with the reason:
+  git ignores it, a name starts with a dot, it is a symbolic link or a git repo of
+  its own, or it is larger than 50 MB. These stay in the old folder.
+- **Other branches and worktrees are not merged.** `init` names each one, also of
+  `origin` as last fetched, that has a version of a file which this checkout never
+  had, with its tasks. A branch that is only behind isn't named. They stay as they
+  are; `git show <branch>:manatomic/<file>` shows a file of one. Stashes aren't
+  looked at, nor a branch from before the folder got its name.
+- It changes nothing and says why when git ignores the whole folder, a sparse
+  checkout leaves out a part of it, a merge isn't finished there, its `config.yml`
+  can't be read, or two files have one id.
+
+What is left to do comes last, with the commands for your project:
+
+1. Log this machine in, and run `manatomic tasks sync`. Until then only this
+   machine has the tasks as they are now.
+2. Take the old folder out of the code: `git rm --cached`, move it to
+   `~/.manatomic/backups/<repo>-<time>/`, and commit that with `.manatomic.yml` on
+   the default branch. It is moved and not deleted, since what `init` left behind
+   is nowhere else. Look through it before you delete it.
+3. Do the same on each other branch when you work on it again. Until then its old
+   folder stays, and no command uses it.
 
 ### Log a machine in to the sync server
 
