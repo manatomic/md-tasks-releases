@@ -37,7 +37,7 @@ a day it asks this repo for its latest release — one request to
 `https://github.com/manatomic/md-tasks-releases/releases/latest`. Besides that
 the hub only reads the boards you link (see below) and syncs projects with a
 [shared task folder](#one-task-folder-for-every-branch-and-worktree) with their own git
-remote on its own. It downloads a newer release's binary, checks it
+remote or [sync server](#share-through-a-sync-server) on its own. It downloads a newer release's binary, checks it
 against the release's `SHA256SUMS.txt` and its `--version`, puts it in place of
 the binary it runs from, and restarts on it in place: same process and port, so
 a login hub stays a login hub and a hub in a terminal keeps the terminal. While
@@ -583,10 +583,10 @@ manatomic agents access --apply    # shows them, asks, adds them and keeps a bac
 
 ### Share through a sync server
 
-A project can be shared through a sync server and not on a git branch.
-`manatomic tasks sync` then carries its tasks between your machines. **Without a
-hub nothing leaves this machine until somebody runs that command**, and in this
-version a running hub doesn't sync such a project either.
+A project can be shared through a sync server and not on a git branch. A running hub
+then carries its tasks between your machines by itself, within a few seconds.
+**Without a hub nothing leaves this machine until somebody runs `manatomic tasks
+sync`.**
 
 ```sh
 manatomic tasks init --shared --server https://sync.example.com --prefix MAN
@@ -614,14 +614,16 @@ different:
 
 - There is no branch `manatomic-tasks`, no commit and no push. `manatomic tasks
   sync` talks to the server and not to git, and `share` says that the project is
-  shared already.
+  shared already. The hub's Settings has no switch that stops the sync: log this
+  machine out for that.
 - Every worktree of a clone finds the folder, also one on a branch from before
   `.manatomic.yml`: the clone remembers the project in its git folder. A branch of
   somebody else that adds the file makes your whole clone a shared one when you
   check it out.
 - All clones of the repo on this machine use one folder, and the hub shows them as
   one project. Settings › Task storage and `manatomic tasks config show` name the
-  folder, the server and the project file.
+  folder, the server and the project file. The Settings also have the last sync,
+  what waits to be sent, what stays on this machine, and **Sync now**.
 - On another machine a clone knows that the project is shared but doesn't have its
   tasks until the [first sync](#sync-with-the-server) there. Before that commands
   fail and say to run `manatomic tasks sync`. They never use an old copy or start
@@ -719,8 +721,9 @@ as a long `task verify`, writes nothing and fails with `locked`: run it again. W
 
 What is left to do comes last, with the commands for your project:
 
-1. Log this machine in, and run `manatomic tasks sync`. Until then only this
-   machine has the tasks as they are now.
+1. Log this machine in, and run `manatomic tasks sync`. A running hub that has the
+   project does the sync by itself. Until then only this machine has the tasks as
+   they are now.
 2. Take the old folder out of the code: move it to
    `~/.manatomic/backups/<repo>-<time>/`, and commit that with `.manatomic.yml` on
    the default branch. Don't run `git rm --cached` before that commit: a running hub
@@ -734,8 +737,9 @@ What is left to do comes last, with the commands for your project:
 
 All your projects on one server have their task files in one place there, your
 tasks vault, and a login key opens it. You make both once, and give the key once
-to each further machine. A login moves no tasks: [`manatomic tasks
-sync`](#sync-with-the-server) does that.
+to each further machine. The login itself moves no tasks. A running hub
+[syncs](#sync-with-the-server) its projects on that server right after it, and
+`manatomic tasks sync` does it without a hub.
 
 Make the vault once per server, in a terminal. It asks for a setup code, which
 the server's owner makes with `manatomic-notes-server setup-code`; a code works
@@ -783,7 +787,8 @@ manatomic tasks sync logout --server https://sync.example.com    # deletes the k
   setup` again, which goes on from there and shows the key.
 - After `sync logout` the task files stay, and the key still works on other
   machines. You need it to log in here again, so check first that your password
-  manager has it.
+  manager has it. The hub stops syncing all projects on that server until the next
+  login.
 - An `http` address of another machine gets a warning: everybody on the way there
   can read the session token and the task files.
 
@@ -797,13 +802,30 @@ renumbered: MAN-2 is now MAN-3: Dark mode (another machine had used MAN-2 for Ex
 ```
 
 This sends what changed in the task folder and brings what your other machines
-sent. **Without a hub nothing leaves this machine until somebody runs it**: the
-other commands only write in the folder here, and in this version a running hub
-doesn't sync such a project either. So run it when you stop working, and again
-before you go on at another machine.
+sent.
 
-**On a new machine**, clone the code, log in, and run it in the clone. The first
-sync makes the task folder and gets the tasks:
+**While a hub runs, nobody has to run it.** The hub syncs its projects by itself:
+
+- It sends a change 5 seconds after the last one, and after a minute at the latest.
+  The server tells it when another machine sent something, so a change shows on your
+  other machines within a few seconds, also on a page that is open there.
+- It catches up when it starts, when a lost connection is back and when the Mac
+  wakes up. Behind a proxy that has to be used it finds what others sent every 15
+  minutes.
+- When it can't sync, the project's card, a banner and Settings › Task storage say
+  why, how many files wait and what to do. It goes on by itself after that, also once
+  you have logged in from a terminal.
+- `sync` still works meanwhile: the two take turns. The hub's log names new ids and
+  the files that are left out, as `sync` does.
+
+**Without a hub nothing leaves this machine until somebody runs the command**: the
+other commands only write in the folder here. So run it when you stop working, and
+again before you go on at another machine. The same goes for a project that the hub
+doesn't have, which `manatomic tasks hub add` changes.
+
+**On a new machine**, clone the code, log in, and run it in the clone, also with a
+hub. This first sync makes the task folder and gets the tasks, and `manatomic tasks
+hub add` puts the project in the hub:
 
 ```
 $ manatomic tasks sync
@@ -818,8 +840,8 @@ the login key of another vault.
 
 - When two machines changed the same text, both versions are kept and you pick one
   in the hub. When both made a task with the same id, the one that was synced first
-  keeps it. The other one gets a new id, `sync` lists the lines that still say the
-  old one, and for a day a command that uses the old id is refused and names the
+  keeps it. The other one gets a new id, `sync` or the hub's log lists the lines that
+  still say the old one, and for a day a command that uses the old id is refused and names the
   new one.
 - `brought` counts every file that the sync wrote or deleted here, so also your own
   ones that got a new id or were merged.
@@ -828,7 +850,7 @@ the login key of another vault.
   the reason. A `.gitignore` in the folder does nothing: the files that it names
   are sent too.
 - The server has the files readable, not encrypted: whoever runs it can read your
-  tasks. When it was put back to an older backup, the next `sync` on each machine
+  tasks. When it was put back to an older backup, the next sync on each machine
   sends again what it lost, and says so.
 - You and your agents can go on while a sync runs. One that was stopped halfway is
   finished by the next command that writes, or by the next sync.
