@@ -692,8 +692,25 @@ What is left to do comes last, with the commands for your project:
    would put the link in the folder's place, and the commit would take every file in
    again. The folder is moved and not deleted, since what `init` left behind is
    nowhere else. Look through it before you delete it.
-3. Do the same on each other branch when you work on it again. Until then its old
-   folder stays, and no command uses it.
+3. Do the same on each other branch when you work on it again, before you merge or
+   rebase it. Until then its old folder stays, and no command uses it.
+
+- **Before you commit step 2**, look for code, tests and CI steps that read files in
+  the old folder. They don't find them any more: a fresh checkout has neither the
+  folder nor the link.
+- **Restart the agent sessions that were running.** They can still write to the old
+  folder by its path, and then only the backup has it.
+- **A rebase of a branch that has commits of tasks** stops at each commit that changed
+  one, with `CONFLICT (modify/delete)`. After step 3 the backup has what the branch had
+  there, so solve what is in conflict in the code and run
+  `git rm -r -f manatomic && git rebase --continue`. Only at such a stop use `-f`. When
+  the rebase is done, `git ls-tree -r --name-only HEAD manatomic` has to print nothing: a
+  branch that only added tasks is rebased without a stop, and would bring them back into
+  the code. If it prints files, do step 3 there again. A merge of the default branch
+  needs none of this.
+- **A folder whose name starts with a dot**, such as `.tasks`, can't move under that
+  name, since the link would have it. Rename it on the default branch first, with
+  `git mv .tasks manatomic`, and commit that.
 
 ### Log a machine in to the sync server
 
