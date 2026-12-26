@@ -404,14 +404,15 @@ that they should wait for your pick.
 ### One task folder for every branch and worktree
 
 Task files that travel with the code have a copy in every branch and worktree,
-and the copies drift apart. In a git repo, a new project can keep them in one
-shared folder instead:
+and the copies drift apart. In a git repo, a project can keep them in one shared
+folder instead, which a sync server carries between your machines:
+[Share through a sync server](#share-through-a-sync-server).
 
-```sh
-manatomic tasks init --shared --prefix MAN
-```
+Versions 0.18 to 0.20 could use a git branch for that, and what this section says of
+the branch is about them. This version only says how to
+[move such a project](#move-a-project-from-the-tasks-branch).
 
-The tasks then live on their own branch, `manatomic-tasks`, checked out once per
+There the tasks live on their own branch, `manatomic-tasks`, checked out once per
 clone in `~/.manatomic/projects/<repo>`. Every command finds that folder through
 git, from any worktree or subfolder, and `manatomic tasks config show` prints
 where it is. `task verify` runs in the checkout you are in. A project can also be
@@ -461,61 +462,6 @@ started for a sync server, without that branch: see
 
 A project that already has tasks moves with a sync server:
 [Share a project that already has tasks](#share-a-project-that-already-has-tasks).
-
-To go back from the branch, put the tasks into the code again. A clone or hub that still
-shares the project brings the branch back, so the other clones come first and the remote
-branch last. Stop the hub on every machine (`manatomic tasks hub autostart off` when it starts
-at login). Then, in the main checkout of every other clone:
-
-```sh
-manatomic tasks sync &&
-git worktree remove "$(git for-each-ref --format='%(worktreepath)' refs/heads/manatomic-tasks)" &&
-git branch -m manatomic-tasks "manatomic-tasks-old-$(date +%Y%m%d-%H%M%S)" &&
-git update-ref -d refs/remotes/origin/manatomic-tasks
-```
-
-Until the next step is done, don't fetch there: the next command would set the folder up
-again. In this clone, in the main checkout, on the default branch and with its latest
-commits. When your task folder has another name than `manatomic`, change it in the
-first line, and only there:
-
-```sh
-folder=manatomic
-manatomic tasks sync &&
-git rm -r --quiet --ignore-unmatch "$folder" &&
-{ find "$folder" -type d -empty -delete 2>/dev/null; rm -f "$folder"; } &&
-git read-tree --prefix="$folder/" -u manatomic-tasks &&
-git commit --quiet -m "chore: move the tasks back" -- "$folder" &&
-git push origin HEAD &&
-git worktree remove "$(git for-each-ref --format='%(worktreepath)' refs/heads/manatomic-tasks)" &&
-git push origin --delete manatomic-tasks &&
-git update-ref -d refs/remotes/origin/manatomic-tasks &&
-git branch -m manatomic-tasks "manatomic-tasks-old-$(date +%Y%m%d-%H%M%S)"
-```
-
-A line that fails stops the rest: solve what it says, and go on from that line. `git rm`
-and `rm` stop when an old folder there has changes or files that git doesn't have: move
-those files out of the checkout, and at the end copy over by hand what the tasks lack.
-Without a remote, leave out the lines with `origin`.
-
-Then delete `shared:` from the task folder's `config.yml` and commit that, delete the task
-folder in every other checkout where it is still a link, get the default branch there, and start
-the hubs again. A folder with another name than `manatomic` needs `--root` again. When `git branch --list -a '*manatomic-tasks'` prints nothing, a clone
-doesn't share the project any more.
-
-If the branch comes back, a clone was forgotten, and every clone that has fetched since
-shares the project again:
-
-- Stop the hubs again, and run the first block in the forgotten clone and in every clone
-  where that command prints something, this one too. It takes only the shared folder
-  away, not the tasks in the code.
-- Only then run `git push origin --delete manatomic-tasks` in one of them, and check them
-  all again.
-- In the forgotten clone, delete `manatomic` where it is a link and get the default
-  branch. What was written there since the switch back is not in the code, but on its
-  branch `manatomic-tasks-old-…`: `git diff --name-status HEAD:<task folder>
-  manatomic-tasks-old-…` lists what differs. Copy that over by hand; a task whose id the
-  code has too needs a new one (`manatomic tasks task renumber`).
 
 The folder is outside the checkout your agents work in, so Claude Code and
 Copilot ask at every task edit, and Codex's sandbox refuses it. Agents that you
@@ -711,6 +657,143 @@ What is left to do comes last, with the commands for your project:
 - **A folder whose name starts with a dot**, such as `.tasks`, can't move under that
   name, since the link would have it. Rename it on the default branch first, with
   `git mv .tasks manatomic`, and commit that.
+
+### Move a project from the tasks branch
+
+Versions 0.18 to 0.20 could share a project's tasks through the git branch
+`manatomic-tasks`. This version can't: in such a project every command that uses
+tasks fails with `tasks-branch`, the hub shows the project as not available, and
+nothing is changed. All the tasks are still there. These steps take them to a
+[sync server](#share-through-a-sync-server).
+
+- Somebody may have done it on another machine. Get the latest commits of the
+  default branch first: when `.manatomic.yml` is among its files, only step 5 is
+  left for you.
+- Update manatomic and its hub on every machine. An older hub would push the branch
+  again.
+- Nobody, and no agent, may work on the tasks until step 3 is done: stop the
+  sessions, and close the editors that have a task open.
+- A line that fails stops the rest of its block, and nothing is lost. Solve what it
+  says, and go on from that line, in the same terminal. Without a git remote, leave
+  out the lines with `fetch`, `pull` and `push`. When your remote isn't called
+  `origin`, write its name.
+
+**1. When more than one clone or machine has the tasks**, send what each of them
+has, with the last version that knows the branch. A `git fetch` isn't enough: it
+brings nothing into the task folder, and sends nothing from it. Run this in each
+clone, last in the one that you go on in:
+
+```sh
+bin=$(mktemp -d) &&
+curl -fsSL https://github.com/manatomic/md-tasks-releases/releases/download/v0.20.0/install.sh |
+  MANATOMIC_VERSION=v0.20.0 MANATOMIC_INSTALL_DIR="$bin" bash &&
+"$bin/manatomic" tasks sync
+```
+
+The old version is only in that new folder. Your own `manatomic` and the hub stay as
+they are, so ignore what it says about your `PATH`.
+
+**2. In one clone**, in its main checkout and on the default branch, take the tasks
+off the branch. When the link to them has another name than `manatomic`
+(`shared.link` in the task folder's `config.yml`), change it in the first line, and
+only there. A link in a subfolder, such as `apps/web/manatomic`, can't stay there:
+`init` takes a folder only from the top of the checkout, so the tasks go there under
+the last part of the name.
+
+```sh
+link=manatomic
+folder=${link##*/}
+old=manatomic-tasks-old-$(date +%Y%m%d-%H%M%S)
+tasks=$(git for-each-ref --format='%(worktreepath)' refs/heads/manatomic-tasks)
+cd "$(git rev-parse --show-toplevel)" &&
+git pull --ff-only &&
+! ls .manatomic.yml 2>/dev/null &&
+ls "$tasks/config.yml" &&
+git -C "$tasks" -c core.sparseCheckout=false pull --ff-only origin manatomic-tasks &&
+{ [ ! -L "$link" ] || rm "$link"; } &&
+mkdir "$folder" &&
+cp -Rp "$tasks/." "$folder" &&
+rm "$folder/.git" &&
+diff -r -x .git "$tasks" "$folder" &&
+git worktree remove --force "$tasks" &&
+git push origin --delete manatomic-tasks &&
+git branch -m manatomic-tasks "$old"
+```
+
+The tasks are then in a plain folder in the checkout, with every edit that wasn't
+committed, and the branch is still there under another name. When it stops at
+
+- **`.manatomic.yml`**, which it prints: the project has moved already. Go to step
+  5.
+- **`/config.yml`: No such file**: this clone has no task folder, only the branch,
+  here or on the remote. Check it out as below, and paste the whole block again.
+- **the second `pull`**: the remote has something that this folder doesn't. Do step
+  1 here, also when this is the only clone, and go on. When it can't find the branch
+  there, somebody may be taking these steps in another clone: ask, wait for their
+  `.manatomic.yml`, and go to step 5. Only when the branch was never pushed, leave
+  out this line and the one with `push`.
+- **`mkdir`**: a folder with this name is in the way, such as an old copy of the
+  tasks in the code. Look what only it has, take it out (`git rm -r manatomic`, and
+  commit that), and go on.
+- **`diff`**: somebody wrote in the task folder just now. Delete the copy with
+  `rm -r "$folder"`, and go on from `mkdir`.
+
+A clone without a task folder checks the branch out first:
+
+```sh
+git fetch origin manatomic-tasks:refs/remotes/origin/manatomic-tasks &&
+git worktree prune &&
+git -c core.autocrlf=false -c core.sparseCheckout=false -c checkout.defaultRemote=origin worktree add "$(mktemp -d)/tasks" manatomic-tasks
+```
+
+**3. Share the project** through your server:
+
+```sh
+manatomic tasks init --shared --server https://sync.example.com --root "$folder"
+```
+
+This is
+[the move of a project that has its tasks in the checkout](#share-a-project-that-already-has-tasks).
+Do what it prints, in that order: log in, sync, and take the folder out of the
+checkout with the commit of `.manatomic.yml`. Look at the files that it names as not
+copied. The code's own ignore rules count now, so a `*.log` or `docs/` in its
+`.gitignore` leaves such files of the tasks behind, where the branch had them. The
+folder's own `.gitignore` always stays behind: a sync server's project doesn't use
+one. Push the commit, so that the other clones get the file.
+
+**4. Only after that sync** can the branch that you renamed go. Until then nothing
+but this disk has your tasks. It also has their history: keep it if you want that.
+
+```sh
+manatomic tasks sync &&
+git branch -D "$old"
+```
+
+**5. In every other clone**, on every machine, once `.manatomic.yml` is on the
+default branch. Log the machine in first
+(`manatomic tasks sync login --server https://sync.example.com`):
+
+```sh
+git pull --ff-only &&
+ls .manatomic.yml &&
+git worktree remove "$(git for-each-ref --format='%(worktreepath)' refs/heads/manatomic-tasks)" &&
+git branch -m manatomic-tasks "manatomic-tasks-old-$(date +%Y%m%d-%H%M%S)" &&
+manatomic tasks sync
+```
+
+Never do step 2 or 3 there: that would make a second project. A clone that never had
+a task folder needs only the first and the last line. When `git worktree remove`
+stops, the folder has edits that step 1 didn't send: copy them to another place, add
+`--force`, and make them again after the sync. What was written there after step 1
+and committed is on the branch that was renamed, and not on the server.
+
+**Without a sync server** the tasks can travel with the code again. After step 2,
+delete `shared:` from the `config.yml` in the new folder and commit the folder, in
+place of steps 3 and 4:
+`git add manatomic && git commit -m "chore: move the tasks back"`. In the other
+clones leave out `ls .manatomic.yml &&`; the last line then says `not-shared`, which
+is right. Delete the link in each checkout that still has one, with `rm manatomic`,
+without a slash at the end.
 
 ### Log a machine in to the sync server
 
