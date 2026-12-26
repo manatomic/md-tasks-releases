@@ -36,8 +36,8 @@ a switch in the hub's Settings › Agents), a minute after it starts and then on
 a day it asks this repo for its latest release — one request to
 `https://github.com/manatomic/md-tasks-releases/releases/latest`. Besides that
 the hub only reads the boards you link (see below) and syncs projects with a
-[shared task folder](#one-task-folder-for-every-branch-and-worktree) with their own git
-remote or [sync server](#share-through-a-sync-server) on its own. It downloads a newer release's binary, checks it
+[shared task folder](#one-task-folder-for-every-branch-and-worktree) with their
+[sync server](#share-through-a-sync-server) on its own. It downloads a newer release's binary, checks it
 against the release's `SHA256SUMS.txt` and its `--version`, puts it in place of
 the binary it runs from, and restarts on it in place: same process and port, so
 a login hub stays a login hub and a hub in a terminal keeps the terminal. While
@@ -405,63 +405,29 @@ that they should wait for your pick.
 
 Task files that travel with the code have a copy in every branch and worktree,
 and the copies drift apart. In a git repo, a project can keep them in one shared
-folder instead, which a sync server carries between your machines:
-[Share through a sync server](#share-through-a-sync-server).
+folder on each machine instead, and a sync server carries it between your machines.
+How to start is in [Share through a sync server](#share-through-a-sync-server), also
+for a [project that already has tasks](#share-a-project-that-already-has-tasks).
 
-Versions 0.18 to 0.20 could use a git branch for that, and what this section says of
-the branch is about them. This version only says how to
-[move such a project](#move-a-project-from-the-tasks-branch).
-
-There the tasks live on their own branch, `manatomic-tasks`, checked out once per
-clone in `~/.manatomic/projects/<repo>`. Every command finds that folder through
-git, from any worktree or subfolder, and `manatomic tasks config show` prints
-where it is. `task verify` runs in the checkout you are in. A project can also be
-started for a sync server, without that branch: see
-[Share through a sync server](#share-through-a-sync-server).
-
-- In another clone the first command sets the folder up. A single-branch clone
-  needs the branch first:
-  `git fetch origin manatomic-tasks:refs/remotes/origin/manatomic-tasks`, both
-  times with your remote's name when it isn't `origin`.
-- Each checkout gets a link, `manatomic`, to the folder, which git ignores. A
-  real `manatomic/` folder on an old branch stays, but no command uses it.
-  `manatomic tasks sync --status` names the checkouts that still have one.
-  Nothing brings in what only such a folder has: copy over by hand what you still
-  need, then take it out of the branch with `git rm -r manatomic` and commit that.
-  A command that would write to an id that is another task in your checkout's old
-  folder is refused.
+- The folder is `~/.manatomic/projects/<repo>`, in no git repository. Every command
+  uses it, from any worktree or subfolder, and `manatomic tasks config show` prints
+  where it is. You and your agents never commit task files in a shared project.
+- Each checkout gets a link, `manatomic`, to the folder, which git ignores.
+- A real `manatomic/` folder on an old branch stays, but no command uses it. Nothing
+  brings in what only such a folder has: copy over by hand what you still need, then
+  take it out of the branch with `git rm -r manatomic` and commit that. A command
+  that would write to an id that is another task in your checkout's old folder is
+  refused.
+- `task verify` runs in the checkout you are in.
 - A repo has one shared folder. Another project in it, such as `apps/web/manatomic`,
   stays as it is, and commands in `apps/web` use it. Give it a prefix of its own.
 - When the folder can't be used, or the repo's git folder can't be read, for
-  example in an agent's sandbox, commands fail and say what to run. They never
+  example in an agent's sandbox, commands fail and say what to do. They never
   fall back to a checkout's copy.
 - The hub shows this folder whichever worktree an agent works in, and your answers
   reach that agent. **Run** on a task runs in the checkout of the session that
   works on it, and says which one.
-- Update the CLI and the hub together: an older one uses a checkout's old copy.
-- Changes there commit themselves, on `manatomic-tasks` only: the hub does it a few
-  seconds after any change, and without a hub each command that writes does. So you
-  and your agents never commit task files in a shared project.
-- The hub contacts the project's own git remote every 2 minutes, by itself, and after
-  each commit: it fetches what your other machines pushed, merges it and pushes
-  `manatomic-tasks`. The remote branch is never overwritten, and no other branch goes
-  along. A public repo publishes its tasks that way. When it can't, the project says
-  why and what to do. The hub never asks for a password: your ssh key has to be in the
-  agent (`ssh-add`), or git has to remember the login (`gh auth setup-git`).
-- When two machines changed the same text, both versions are kept and you pick one in
-  the hub. When both made a task with the same id, the one that was pushed first keeps
-  it; the other gets a new one, and for a day a command that still uses the old id is
-  refused and names the new one. `sync` lists the lines where the old id may still mean yours.
-- `manatomic tasks sync` commits, fetches and pushes right now, with or without a hub,
-  and `manatomic tasks sync --status` shows what waits, the last sync and the last
-  error. The switch in Settings › Task storage, or `auto: false` under `shared:` in the
-  folder's `config.yml`, stops the automatic commits and pushes on all your machines.
-- Files whose name starts with a dot, links and files over 50 MB stay out; `sync`
-  names them.
 - It needs git 2.31 or later.
-
-A project that already has tasks moves with a sync server:
-[Share a project that already has tasks](#share-a-project-that-already-has-tasks).
 
 The folder is outside the checkout your agents work in, so Claude Code and
 Copilot ask at every task edit, and Codex's sandbox refuses it. Agents that you
@@ -478,8 +444,7 @@ manatomic agents access --apply    # shows them, asks, adds them and keeps a bac
   `permissions.additionalDirectories` and an `Edit(…)` rule for it, and **Codex**
   (`~/.codex/config.toml`) gets it in `writable_roots`. Neither has a setting per
   project, so every session of theirs may then write every shared project's
-  tasks, not only this one's. A project folder that you moved somewhere else gets
-  its own entry.
+  tasks, not only this one's.
 - With that entry, new Codex chats in the hub start in **Workspace access**, which
   asks you, and not in **Auto review**. You can still pick Auto review in each
   chat. The hub's own chats don't need the entry.
@@ -488,20 +453,17 @@ manatomic agents access --apply    # shows them, asks, adds them and keeps a bac
   loads skills and agents from a `.github` folder in there.
 - **OpenCode** may write there by default. The command prints an entry only when
   one of your own rules asks.
-- An agent in a sandbox can write the task files but not commit them.
 
 ### Share through a sync server
 
-A project can be shared through a sync server and not on a git branch. A running hub
-then carries its tasks between your machines by itself, within a few seconds.
-**Without a hub nothing leaves this machine until somebody runs `manatomic tasks
-sync`.**
+This starts a shared project, in a repo that has no tasks yet. One that has some
+[takes them along](#share-a-project-that-already-has-tasks):
 
 ```sh
 manatomic tasks init --shared --server https://sync.example.com --prefix MAN
 ```
 
-This makes the task folder, `~/.manatomic/projects/<repo>`, and the file
+It makes the task folder, `~/.manatomic/projects/<repo>`, and the file
 `.manatomic.yml` at the top of your checkout. **Commit that file**: it tells your
 other clones and machines that the tasks are shared, and where. manatomic makes no
 commit itself. The file holds no secret:
@@ -513,17 +475,13 @@ server: "https://sync.example.com"
 ```
 
 Then [log this machine in](#log-a-machine-in-to-the-sync-server), once, and
-[sync](#sync-with-the-server).
+[sync](#sync-with-the-server). From then on a running hub carries the tasks between
+your machines by itself, within a few seconds. **Without a hub nothing leaves this
+machine until somebody runs `manatomic tasks sync`.** To stop the sync, log the
+machine out.
 
-A project that has tasks already [takes them
-along](#share-a-project-that-already-has-tasks). Much is as in any [shared
-folder](#one-task-folder-for-every-branch-and-worktree): the link `manatomic`,
-`task verify` in your checkout, and the access your agents need. This is
-different:
+What to know about such a project:
 
-- There is no branch `manatomic-tasks`, no commit and no push. `manatomic tasks
-  sync` talks to the server and not to git. The hub's Settings has no switch that
-  stops the sync: log this machine out for that.
 - Every worktree of a clone finds the folder, also one on a branch from before
   `.manatomic.yml`: the clone remembers the project in its git folder. A branch of
   somebody else that adds the file makes your whole clone a shared one when you
@@ -538,8 +496,8 @@ different:
   an empty folder.
 - An older version of manatomic doesn't know the file and sees a project without
   tasks. Update the CLI and the hub wherever you work on the project.
-- git has no copy of the folder. When it was deleted, `manatomic tasks sync` makes
-  it again with all that was synced. A sync carries deletes too, so it doesn't
+- When the folder was deleted, `manatomic tasks sync` makes it again with all that
+  was synced; git never had it. A sync carries deletes too, so it doesn't
   replace a backup of your own: keep one outside `~/.manatomic/projects`. Leave the
   folder's `.manatomic/` alone, which says which project the folder is and has what
   the last sync left.
@@ -548,7 +506,7 @@ different:
   with a missing or wrong key makes commands fail, and they name the file and the
   key.
 
-To stop, put the tasks into the code again. Stop the hub (`manatomic tasks hub
+To stop sharing, put the tasks into the code again. Stop the hub (`manatomic tasks hub
 autostart off` when it starts at login), and let no agent work on the project
 until you are done: as long as one checkout of a clone has `.manatomic.yml`, any
 command in that clone shares the project again. Run `manatomic tasks sync` on each
