@@ -812,9 +812,10 @@ sent.
 - It catches up when it starts, when a lost connection is back and when the Mac
   wakes up. Behind a proxy that has to be used it finds what others sent every 15
   minutes.
-- When it can't sync, the project's card, a banner and Settings › Task storage say
-  why, how many files wait and what to do. It goes on by itself after that, also once
-  you have logged in from a terminal.
+- When it can't sync, the project's card and a banner say so. The banner also says
+  what to do, and Settings › Task storage has all of it: why, how many files wait and
+  what to do. It goes on by itself after that, also once you have logged in from a
+  terminal.
 - `sync` still works meanwhile: the two take turns. The hub's log names new ids and
   the files that are left out, as `sync` does.
 
