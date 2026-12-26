@@ -668,31 +668,49 @@ git pull --ff-only &&
 ! ls .manatomic.yml 2>/dev/null &&
 ls "$tasks/config.yml" &&
 git -C "$tasks" -c core.sparseCheckout=false pull --ff-only origin manatomic-tasks &&
-{ [ ! -L "$link" ] || rm "$link"; } &&
+for one in manatomic "$link" "$folder"; do [ ! -L "$one" ] || rm "$one"; done &&
 mkdir "$folder" &&
 cp -Rp "$tasks/." "$folder" &&
 rm "$folder/.git" &&
 diff -r -x .git "$tasks" "$folder" &&
-git worktree remove --force "$tasks" &&
 git push origin --delete manatomic-tasks &&
-git branch -m manatomic-tasks "$old"
+git update-ref -d refs/remotes/origin/manatomic-tasks &&
+git branch -m manatomic-tasks "$old" &&
+git worktree remove --force "$tasks"
 ```
 
 The tasks are then in a plain folder in the checkout, with every edit that wasn't
-committed, and the branch is still there under another name. When it stops at
+committed, and the branch is still there under another name. Until the last line the
+task folder has everything too, so a block that stopped can be pasted again, also in
+a new terminal. When it stops at
 
 - **`.manatomic.yml`**, which it prints: the project has moved already. Go to step
   5.
-- **`/config.yml`: No such file**: this clone has no task folder, only the branch,
-  here or on the remote. Check it out as below, and paste the whole block again.
+- **`/config.yml`: No such file**: no folder is on the branch here.
+  `git worktree list` and `git branch` say why:
+  - `git branch` has a `manatomic-tasks-old-…`, and the tasks are in a folder in the
+    checkout: an earlier paste got this far. When a folder is still on that branch,
+    run the last line for it, `git worktree remove --force <that folder>`. Go on
+    with step 3.
+  - A folder in `~/.manatomic/projects` is on another branch, or on none: that is
+    the task folder, and it can have edits that the branch lacks. Run
+    `git -C <that folder> switch manatomic-tasks`, merge what was committed on the
+    other branch, and paste the whole block again.
+  - Neither: this clone has only the branch, here or on the remote. Check it out as
+    below, and paste the whole block again.
 - **the second `pull`**: the remote has something that this folder doesn't. Do step
   1 here, also when this is the only clone, and go on. When it can't find the branch
-  there, somebody may be taking these steps in another clone: ask, wait for their
-  `.manatomic.yml`, and go to step 5. Only when the branch was never pushed, leave
-  out this line and the one with `push`.
-- **`mkdir`**: a folder with this name is in the way, such as an old copy of the
-  tasks in the code. Look what only it has, take it out (`git rm -r manatomic`, and
-  commit that), and go on.
+  there, there are three reasons:
+  - The tasks are in a folder in the checkout already: an earlier paste here deleted
+    the branch there. Delete the copy with `rm -r "$folder"`, and go on from
+    `mkdir`, without the line with `push`.
+  - Somebody is taking these steps in another clone: ask, wait for their
+    `.manatomic.yml`, and go to step 5.
+  - The branch was never pushed: leave out this line and the one with `push`.
+- **`mkdir`**: a folder with this name is in the way: the copy that an earlier paste
+  made, or old tasks in the code. Look what only it has with
+  `diff -r "$tasks" "$folder"`. Take it out with `rm -r "$folder"`, or with
+  `git rm -r "$folder"` and a commit when git has it, and go on.
 - **`diff`**: somebody wrote in the task folder just now. Delete the copy with
   `rm -r "$folder"`, and go on from `mkdir`.
 
@@ -701,10 +719,14 @@ A clone without a task folder checks the branch out first:
 ```sh
 git fetch origin manatomic-tasks:refs/remotes/origin/manatomic-tasks &&
 git worktree prune &&
-git -c core.autocrlf=false -c core.sparseCheckout=false -c checkout.defaultRemote=origin worktree add "$(mktemp -d)/tasks" manatomic-tasks
+{ git show-ref --quiet --verify refs/heads/manatomic-tasks ||
+  git branch --no-track manatomic-tasks refs/remotes/origin/manatomic-tasks; } &&
+git -c core.autocrlf=false -c core.sparseCheckout=false worktree add "$(mktemp -d)/tasks" manatomic-tasks
 ```
 
-**3. Share the project** through your server:
+**3. Share the project** through your server. In a new terminal, first set `folder`
+to the name of the folder with the tasks, and for step 4 `old` to the branch that
+`git branch` has as `manatomic-tasks-old-…`:
 
 ```sh
 manatomic tasks init --shared --server https://sync.example.com --root "$folder"
@@ -732,26 +754,40 @@ default branch. Log the machine in first
 (`manatomic tasks sync login --server https://sync.example.com`):
 
 ```sh
+tasks=$(git for-each-ref --format='%(worktreepath)' refs/heads/manatomic-tasks)
 git pull --ff-only &&
 ls .manatomic.yml &&
-git worktree remove "$(git for-each-ref --format='%(worktreepath)' refs/heads/manatomic-tasks)" &&
+git update-ref -d refs/remotes/origin/manatomic-tasks &&
+ls "$tasks/config.yml" &&
+! git -C "$tasks" ls-files --others --exclude-per-directory=.gitignore | grep . &&
+git worktree remove "$tasks" &&
 git branch -m manatomic-tasks "manatomic-tasks-old-$(date +%Y%m%d-%H%M%S)" &&
 manatomic tasks sync
 ```
 
 Never do step 2 or 3 there: that would make a second project. A clone that never had
-a task folder needs only the first and the last line. When `git worktree remove`
-stops, the folder has edits that step 1 didn't send: copy them to another place, add
-`--force`, and make them again after the sync. What was written there after step 1
-and committed is on the branch that was renamed, and not on the server.
+a task folder leaves out the lines with `$tasks` and the one with `branch -m`. When
+it stops at
+
+- **`/config.yml`: No such file**, although there is a task folder: that one is on
+  another branch, or on none. Put it back as in step 2, and paste the whole block
+  again.
+- **names of files**, or **`git worktree remove`**: the folder has files or edits
+  that step 1 didn't send. The names can be of files that your own ignore rules
+  hide, or that were too large for step 1. Copy what you need to another place, add
+  `--force`, go on from `git worktree remove`, and put it into the task folder again
+  after the sync.
+
+What was written there after step 1 and committed is on the branch that was renamed,
+and not on the server.
 
 **Without a sync server** the tasks can travel with the code again. After step 2,
-delete `shared:` from the `config.yml` in the new folder and commit the folder, in
-place of steps 3 and 4:
-`git add manatomic && git commit -m "chore: move the tasks back"`. In the other
-clones leave out `ls .manatomic.yml &&`; the last line then says `not-shared`, which
-is right. Delete the link in each checkout that still has one, with `rm manatomic`,
-without a slash at the end.
+delete `shared:` from the `config.yml` in the new folder, commit the folder and push
+it, in place of steps 3 and 4:
+`git add manatomic && git commit -m "chore: move the tasks back"`. Once it is on the
+default branch, do step 5 in the other clones without `ls .manatomic.yml &&`; its
+last line then says `not-shared`, which is right. Delete the link in each checkout
+that still has one, with `rm manatomic`, without a slash at the end.
 
 ### Log a machine in to the sync server
 
