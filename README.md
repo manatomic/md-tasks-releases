@@ -424,8 +424,11 @@ started for a sync server, without that branch: see
   times with your remote's name when it isn't `origin`.
 - Each checkout gets a link, `manatomic`, to the folder, which git ignores. A
   real `manatomic/` folder on an old branch stays, but no command uses it.
-  `manatomic tasks sync --status` and the project's card name the checkouts that
-  still have one.
+  `manatomic tasks sync --status` names the checkouts that still have one.
+  Nothing brings in what only such a folder has: copy over by hand what you still
+  need, then take it out of the branch with `git rm -r manatomic` and commit that.
+  A command that would write to an id that is another task in your checkout's old
+  folder is refused.
 - A repo has one shared folder. Another project in it, such as `apps/web/manatomic`,
   stays as it is, and commands in `apps/web` use it. Give it a prefix of its own.
 - When the folder can't be used, or the repo's git folder can't be read, for
@@ -456,52 +459,12 @@ started for a sync server, without that branch: see
   names them.
 - It needs git 2.31 or later.
 
-A project that already has tasks can move there too. It has them in many copies,
-on branches and as edits in worktrees, and this brings all of them together:
+A project that already has tasks moves with a sync server:
+[Share a project that already has tasks](#share-a-project-that-already-has-tasks).
 
-```sh
-manatomic tasks share              # what every copy has and what would happen; changes nothing
-manatomic tasks share --apply      # asks, saves every copy, and makes the switch
-manatomic tasks share --next       # then: the commands for each branch and worktree
-manatomic tasks share --collect    # brings in what someone still wrote to an old copy
-```
-
-- Update the CLI and the hub first, and run it in the main checkout. The plugin's
-  skill `md-tasks:move-to-shared-folder` does all of it with you, also for a folder
-  without git.
-- A name that starts with a dot, such as `.tasks`, has to change first: `git mv .tasks
-  manatomic` on the default branch. The report, `--next` and `--collect` name each
-  branch or checkout that still has the old name and something of its own; rename the
-  folder there too, and commit that. After the switch, delete a link with the new name
-  there first (`rm manatomic`, without a slash at the end). When the new folder is there
-  too, move the files over instead.
-- A branch that was landed already, by merge or rebase, brings no second task and
-  moves no status back. When two copies changed the same text, both versions are
-  kept and you pick one in the hub.
-- Two different tasks with one id both stay, and one gets a new id. The report
-  says which, and where a text still says the old id and may mean the other one.
-  `--keep "MAN-150=<file name>"` chooses who keeps it.
-- Branches that only the remote has, and stashes, are listed; `--include <ref>`
-  adds one. `--exclude <ref>` leaves a branch or a checkout out. After the switch,
-  `--collect --include <ref>` still brings it in.
-- It warns when the remote is public, when files come in that git ignores today, when
-  code reads files in the task folder, and about agents without access and sessions
-  that run.
-- No branch, commit or file in a checkout changes. Every copy is saved in
-  `~/.manatomic/backups`, which nothing deletes.
-- It pushes the tasks. `--no-push` uses no network and turns the automatic commits
-  and pushes off; the switch in Settings › Task storage turns them on.
-- Restart agent sessions that were running: they still use the old copy.
-- In another clone, `manatomic tasks share --collect` brings in what only that one has.
-  Until then a command that would write to an id that is another task in your
-  checkout's old copy is refused.
-  `--collect` first gets what other clones brought in, and pushes at the end unless
-  the automatic pushes are off. It asks before it shares files that git ignores
-  in the old copy; without a terminal that needs `--yes`.
-
-To go back, put the tasks into the code again. A clone or hub that still shares the
-project brings the branch back, so the other clones come first and the remote branch
-last. Stop the hub on every machine (`manatomic tasks hub autostart off` when it starts
+To go back from the branch, put the tasks into the code again. A clone or hub that still
+shares the project brings the branch back, so the other clones come first and the remote
+branch last. Stop the hub on every machine (`manatomic tasks hub autostart off` when it starts
 at login). Then, in the main checkout of every other clone:
 
 ```sh
@@ -613,9 +576,8 @@ folder](#one-task-folder-for-every-branch-and-worktree): the link `manatomic`,
 different:
 
 - There is no branch `manatomic-tasks`, no commit and no push. `manatomic tasks
-  sync` talks to the server and not to git, and `share` says that the project is
-  shared already. The hub's Settings has no switch that stops the sync: log this
-  machine out for that.
+  sync` talks to the server and not to git. The hub's Settings has no switch that
+  stops the sync: log this machine out for that.
 - Every worktree of a clone finds the folder, also one on a branch from before
   `.manatomic.yml`: the clone remembers the project in its git folder. A branch of
   somebody else that adds the file makes your whole clone a shared one when you
@@ -918,11 +880,6 @@ Skills:
   [backlog.md](https://backlog.md) data root (`backlog/`) into a manatomic
   data root: ids, epics, acceptance criteria, comments-to-decision-log and
   docs, with `backlog/` removed only after the result checks out.
-- `md-tasks:move-to-shared-folder` — moves a project's tasks to the
-  [shared folder](#one-task-folder-for-every-branch-and-worktree) in
-  `~/.manatomic` with you, one question at a time: from a code repo with many
-  branches, a repo of their own, a folder like `.tasks`, or a plain folder
-  without git such as `~/Documents/my-project/backlog`.
 
 Hooks: the plugin's Claude Code and Copilot hooks tell `manatomic tasks hub`
 when a session starts, works, waits on a permission, stops and ends — in
