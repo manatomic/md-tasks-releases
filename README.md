@@ -669,6 +669,64 @@ and delete the clone's note again. At the end move the task folder out of
 later check out a branch that still has `.manatomic.yml`, commands fail in the
 whole clone: delete the file on that branch, and the clone's note once more.
 
+### Log a machine in to the sync server
+
+All your projects on one server have their task files in one place there, your
+tasks vault, and a login key opens it. You make both once, and give the key once
+to each further machine. **This version only logs in: it can't send or fetch tasks
+yet**, so a machine that is logged in still doesn't have the tasks of your other
+ones.
+
+Make the vault once per server, in a terminal. It asks for a setup code, which
+the server's owner makes with `manatomic-notes-server setup-code`; a code works
+once and for a short time:
+
+```
+$ manatomic tasks sync setup --server https://sync.example.com
+manatomic tasks: a new tasks vault needs a setup code from the server's owner; `manatomic-notes-server setup-code` on the server prints one, which works once
+Setup code for https://sync.example.com:
+The tasks vault on https://sync.example.com is ready. This is its login key:
+
+manatomic-key-1.<YOUR LOGIN KEY>
+
+Keep it in your password manager; this is the only time it is shown. Whoever has it can read and change all your tasks, and a lost key can't be made again. On each further machine, run `manatomic tasks sync login --server https://sync.example.com` and paste it there.
+This machine is logged in to https://sync.example.com.
+```
+
+On each further machine, paste the login key once:
+
+```
+$ manatomic tasks sync login --server https://sync.example.com
+Login key for https://sync.example.com:
+logged in to https://sync.example.com
+```
+
+And later:
+
+```sh
+manatomic tasks sync logins                                      # the servers this machine is logged in to
+manatomic tasks sync logout --server https://sync.example.com    # deletes the key on this machine
+```
+
+- **Keep the key safe.** This version can't replace one that is lost or that
+  somebody else has seen. The code and the key don't show while you paste them.
+  Never write the key into a command or give it to an agent: `sync login` asks for
+  it, or reads it from a pipe, such as your password manager's own command. Only
+  `sync setup` prints a key; every other command prints `<login key>` in its place.
+- `--server` can be left out in a checkout of a project that is on a server. The
+  address is the one that the server's owner gives out: under another name for the
+  same server the login is refused.
+- The key is kept in `sync-logins.json` beside `hub.yml` (`~/.config/manatomic/` on
+  macOS and Linux), which only you can open. On Windows it is as private as your
+  profile folder. Programs that run as you can read it, agents too.
+- A setup that was cut off, say by a broken connection, isn't lost: run `sync
+  setup` again, which goes on from there and shows the key.
+- After `sync logout` the task files stay, and the key still works on other
+  machines. You need it to log in here again, so check first that your password
+  manager has it.
+- An `http` address of another machine gets a warning: everybody on the way there
+  can read the session token and the task files.
+
 ## Agent skills and hooks (Claude Code and Copilot plugin)
 
 This repo is also a [Claude Code](https://claude.com/claude-code) plugin
