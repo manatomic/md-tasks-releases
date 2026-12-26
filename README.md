@@ -695,30 +695,38 @@ checkout, and the link in each checkout then has its name.
 
 **Nothing in the repo is deleted, staged or committed.** The files are copied, and
 `.manatomic.yml` is the only new one. From then on every command in every worktree
-uses the shared folder. When `init` fails or is stopped, the project stays as it
-was.
+uses the shared folder. A command that began before that and writes after it, such
+as a long `task verify`, writes nothing and fails with `locked`: run it again. When
+`init` fails or is stopped, the project stays as it was.
 
 - **What is copied** is what git tracks in the folder, and new files that git
   doesn't ignore. `init` names each file that it leaves behind, with the reason:
-  git ignores it, a name starts with a dot, it is a symbolic link or a git repo of
-  its own, or it is larger than 50 MB. These stay in the old folder.
+  git ignores it, a name starts with a dot or can't be used on every machine
+  (`a\b.png`), it is a symbolic link or a git repo of its own, it is larger than
+  50 MB, or this disk has only one file for two names that git knows (`A.md` and
+  `a.md`). These stay in the old folder.
 - **Other branches and worktrees are not merged.** `init` names each one, also of
   `origin` as last fetched, that has a version of a file which this checkout never
   had, with its tasks. A branch that is only behind isn't named. They stay as they
-  are; `git show <branch>:manatomic/<file>` shows a file of one. Stashes aren't
-  looked at, nor a branch from before the folder got its name.
+  are; `git show <branch>:manatomic/<file>` shows a file of one. A version that is
+  only staged is named as that: the steps below drop it. Stashes aren't looked at,
+  nor a branch from before the folder got its name. A worktree that isn't where git
+  has it, or can't be read, gets a warning: look there yourself.
 - It changes nothing and says why when git ignores the whole folder, a sparse
-  checkout leaves out a part of it, a merge isn't finished there, its `config.yml`
-  can't be read, or two files have one id.
+  checkout leaves out a part of it, a merge isn't finished there, a folder in it
+  can't be opened, its `config.yml` can't be read, or two files have one id. When the
+  tasks are in a folder with another name, it asks for `--root`.
 
 What is left to do comes last, with the commands for your project:
 
 1. Log this machine in, and run `manatomic tasks sync`. Until then only this
    machine has the tasks as they are now.
-2. Take the old folder out of the code: `git rm --cached`, move it to
+2. Take the old folder out of the code: move it to
    `~/.manatomic/backups/<repo>-<time>/`, and commit that with `.manatomic.yml` on
-   the default branch. It is moved and not deleted, since what `init` left behind
-   is nowhere else. Look through it before you delete it.
+   the default branch. Don't run `git rm --cached` before that commit: a running hub
+   would put the link in the folder's place, and the commit would take every file in
+   again. The folder is moved and not deleted, since what `init` left behind is
+   nowhere else. Look through it before you delete it.
 3. Do the same on each other branch when you work on it again. Until then its old
    folder stays, and no command uses it.
 
