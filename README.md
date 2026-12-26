@@ -414,7 +414,9 @@ manatomic tasks init --shared --prefix MAN
 The tasks then live on their own branch, `manatomic-tasks`, checked out once per
 clone in `~/.manatomic/projects/<repo>`. Every command finds that folder through
 git, from any worktree or subfolder, and `manatomic tasks config show` prints
-where it is. `task verify` runs in the checkout you are in.
+where it is. `task verify` runs in the checkout you are in. A project can also be
+started for a sync server, without that branch: see
+[Share through a sync server](#share-through-a-sync-server).
 
 - In another clone the first command sets the folder up. A single-branch clone
   needs the branch first:
@@ -578,6 +580,94 @@ manatomic agents access --apply    # shows them, asks, adds them and keeps a bac
 - **OpenCode** may write there by default. The command prints an entry only when
   one of your own rules asks.
 - An agent in a sandbox can write the task files but not commit them.
+
+### Share through a sync server
+
+A project can be shared through a sync server and not on a git branch. **This
+version starts such a project but can't sync it yet: its tasks are on this machine
+only, and nothing backs them up.**
+
+```sh
+manatomic tasks init --shared --server https://sync.example.com --prefix MAN
+```
+
+This makes the task folder, `~/.manatomic/projects/<repo>`, and the file
+`.manatomic.yml` at the top of your checkout. **Commit that file**: it tells your
+other clones and machines that the tasks are shared, and where. manatomic makes no
+commit itself. The file holds no secret:
+
+```yaml
+# Where this project's manatomic tasks are shared. Commit this file: it holds no secret.
+id: "2gB-IwpNDo3uQK-YZ5A8iA"
+server: "https://sync.example.com"
+```
+
+It is for a new project: one that has tasks already can't move to a sync server
+yet, and nothing changes when you try. Much is as in any [shared
+folder](#one-task-folder-for-every-branch-and-worktree): the link `manatomic`,
+`task verify` in your checkout, and the access your agents need. This is
+different:
+
+- There is no branch `manatomic-tasks`, no commit and no push. `manatomic tasks
+  sync` fails and says that this version can't sync yet, and `share` says that the
+  project is shared already.
+- Every worktree of a clone finds the folder, also one on a branch from before
+  `.manatomic.yml`: the clone remembers the project in its git folder. A branch of
+  somebody else that adds the file makes your whole clone a shared one when you
+  check it out.
+- All clones of the repo on this machine use one folder, and the hub shows them as
+  one project. Settings › Task storage and `manatomic tasks config show` name the
+  folder, the server and the project file.
+- On another machine a clone knows that the project is shared but doesn't have its
+  tasks. Commands there fail and name the server. They never use an old copy or
+  start an empty folder.
+- An older version of manatomic doesn't know the file and sees a project without
+  tasks. Update the CLI and the hub wherever you work on the project.
+- git has no copy of the folder, so a deleted one isn't made again. Keep a backup
+  of it, outside `~/.manatomic/projects`, and leave its `.manatomic/` alone, which
+  says which project the folder is.
+- When the server gets another address, change `server` in `.manatomic.yml` on the
+  default branch: the file in the main checkout counts. Never change `id`. A file
+  with a missing or wrong key makes commands fail, and they name the file and the
+  key.
+
+To stop, put the tasks into the code again. Stop the hub (`manatomic tasks hub
+autostart off` when it starts at login), and let no agent work on the project
+until you are done: as long as one checkout of a clone has `.manatomic.yml`, any
+command in that clone shares the project again. Then, on the machine that has the
+tasks, in the main checkout, on the default branch, with its latest commits and
+with `.manatomic.yml` committed:
+
+```sh
+tasks=$(cd manatomic && pwd -P) &&
+rm manatomic &&
+cp -R "$tasks" manatomic &&
+rm -r manatomic/.manatomic &&
+git rm --quiet .manatomic.yml &&
+git add manatomic &&
+git commit --quiet -m "chore: move the tasks back" -- .manatomic.yml manatomic &&
+git push origin HEAD
+```
+
+A line that fails stops the rest: solve what it says, and go on from that line.
+Without a remote, leave out the last one. Then delete `shared:` from the
+`config.yml` in the checkout, and commit that.
+
+In every other checkout (`git worktree list` names them) and every other clone, on
+every machine, delete the link with `rm manatomic`, without a slash at the end,
+and get the default branch, which takes `.manatomic.yml` away there too. Once none
+of a clone's checkouts has the file, delete what the clone remembers:
+
+```sh
+rm "$(git rev-parse --git-common-dir)/manatomic-project.json"
+```
+
+`manatomic tasks config show` then prints no `shared: yes` in any checkout. When
+it still does, look for a checkout that has the file or the link, delete it there,
+and delete the clone's note again. At the end move the task folder out of
+`~/.manatomic/projects`, keep it as a backup, and start the hub again. When you
+later check out a branch that still has `.manatomic.yml`, commands fail in the
+whole clone: delete the file on that branch, and the clone's note once more.
 
 ## Agent skills and hooks (Claude Code and Copilot plugin)
 
