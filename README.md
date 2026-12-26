@@ -531,9 +531,9 @@ git branch -m manatomic-tasks "manatomic-tasks-old-$(date +%Y%m%d-%H%M%S)"
 ```
 
 A line that fails stops the rest: solve what it says, and go on from that line. `git rm`
-and `rm` stop when an old folder there has changes or files that git doesn't have: bring
-them in with `manatomic tasks share --collect`, then move them away. Without a remote,
-leave out the lines with `origin`.
+and `rm` stop when an old folder there has changes or files that git doesn't have: move
+those files out of the checkout, and at the end copy over by hand what the tasks lack.
+Without a remote, leave out the lines with `origin`.
 
 Then delete `shared:` from the task folder's `config.yml` and commit that, delete the task
 folder in every other checkout where it is still a link, get the default branch there, and start
