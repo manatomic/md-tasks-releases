@@ -41,8 +41,8 @@ remote on its own. It downloads a newer release's binary, checks it
 against the release's `SHA256SUMS.txt` and its `--version`, puts it in place of
 the binary it runs from, and restarts on it in place: same process and port, so
 a login hub stays a login hub and a hub in a terminal keeps the terminal. While
-an agent chat the hub started is running, the update waits and tries again
-every 10 minutes. A failed download or check leaves the binary as it was. Switch it off and the hub
+an agent chat the hub started is working, the update waits and tries again
+every 10 minutes; after the restart, the hub's chats go on by themselves. A failed download or check leaves the binary as it was. Switch it off and the hub
 only reads linked boards and syncs shared task folders on its own; **Check now** and **Update now** still work. A hub
 run from source, or on Windows, only shows the latest release and the command
 that updates it.
