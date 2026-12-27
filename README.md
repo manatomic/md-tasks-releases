@@ -907,11 +907,25 @@ the login key of another vault.
 - When two machines changed the same text, both versions are kept and you pick one
   in the hub. When both made a task with the same id, the one that was synced first
   keeps it. The other one gets a new id, `sync` or the hub's log lists the lines that
-  still say the old one, and for a day a command that uses the old id is refused and
-  names the new one. A further machine that had the task under its old id gets the new
+  still say the old one, and for a day a command that uses the old id, also for an epic,
+  a parent or a related task, is refused and names each task that had it. A further machine that had the task under its old id gets the new
   one with its next sync, with the files and mentions that it hadn't sent yet for that
   task, and refuses the old id for a day too. Where a text can mean either task,
-  `sync` or the hub's log names the line.
+  `sync` or the hub's log names the line. A text that names a decision by its old id
+  stays as it is, and `sync` names the line. `sync` also names a recording over 50 MB of
+  a task that got a new id: no sync carries that, so it stays in the folder of the old
+  id until you move it.
+- The id of a deleted task or decision goes to no new one, for a week after the sync
+  that took it away: another machine, or an agent on it, can still be at work with it.
+  When another machine's task has that id anyway, `sync` says so, `MAN-8 is Import now:
+  Export, which had it, was deleted`, and the old id is refused for a day too. A new task
+  also gets another id when a deleted one has left evidence or docs under its id on the
+  server.
+- An editor that still has a task open when a sync archives it or gives it another id
+  saves under the old name. The next sync puts that into the task, for a week, and the
+  file of the old name goes.
+- When two machines moved one doc or picture to different places, it is in both
+  afterwards, and `sync` says so.
 - When two machines changed the same setting, or the same field of a doc or decision,
   the later value counts. `sync` or the hub's log names the one that lost, for example
   `decided: config.yml: name: kept "Shop", not "Store"`. A task has that in its log.
