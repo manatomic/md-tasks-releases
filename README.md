@@ -501,8 +501,8 @@ What to know about such a project:
 - When the folder was deleted, `manatomic tasks sync` makes it again with all that
   was synced; git never had it. A sync carries deletes too, so it doesn't
   replace a backup of your own: keep one outside `~/.manatomic/projects`. Leave the
-  folder's `.manatomic/` alone, which says which project the folder is and has what
-  the last sync left.
+  folder's `.manatomic/` alone, unless a message says to move a file of it: it says
+  which project the folder is and has what the last sync left.
 - When the server gets another address, change `server` in `.manatomic.yml` on the
   default branch: the file in the main checkout counts. Never change `id`. A file
   with a missing or wrong key makes commands fail, and they name the file and the
@@ -874,8 +874,9 @@ sent.
 - When it can't sync, the project's card and a banner say so. The banner also says
   what to do, and Settings › Task storage has all of it: why, how many files wait and
   what to do. It goes on by itself after that, also once you have logged in from a
-  terminal. A login key that the server refuses is tried again every 15 minutes, and
-  soon after a change.
+  terminal, within half a minute. A login key that the server refuses is tried again
+  every 15 minutes, and soon after a change. With the key of another vault it waits
+  until you log in with the right one.
 - `sync` still works meanwhile: the two take turns. The hub's log names new ids, the
   values that lost and the files that are left out, as `sync` does. It also says when
   the syncs of a project fail, and when they work again.
@@ -906,7 +907,9 @@ the login key of another vault.
   in the hub. When both made a task with the same id, the one that was synced first
   keeps it. The other one gets a new id, `sync` or the hub's log lists the lines that
   still say the old one, and for a day a command that uses the old id is refused and
-  names the new one.
+  names the new one. A further machine that had the task under its old id gets the new
+  one with its next sync, with the files that it hadn't sent yet for that task, and
+  refuses the old id for a day too.
 - When two machines changed the same setting, or the same field of a doc or decision,
   the later value counts. `sync` or the hub's log names the one that lost, for example
   `decided: config.yml: name: kept "Shop", not "Store"`. A task has that in its log.
@@ -915,10 +918,18 @@ the login key of another vault.
 - **These stay on this machine**: files and folders whose name starts with a dot,
   links, git repos in the folder and files over 50 MB. `sync` names each one, with
   the reason. A `.gitignore` in the folder does nothing: the files that it names
-  are sent too.
+  are sent too. The other way round, a file of the server that can't be written here,
+  such as a locked one, is named too, and the next sync tries again.
 - The server has the files readable, not encrypted: whoever runs it can read your
-  tasks. When it was put back to an older backup, the next sync on each machine
-  sends again what it lost, and says so.
+  tasks.
+- **When the server was put back to an older backup**, the next sync on each machine
+  sends again what it lost, and says so. Each text that changed since the backup may
+  have two versions to pick from then: the later one is in place, which is mostly this
+  machine's, and the other one is mostly the older one of the backup. One that is from
+  a machine can be the newest, so look at both. What was deleted, moved or given
+  another id since the backup can be there again, also beside the new one. A project
+  that is newer than the backup isn't sent again by itself: `sync` and the hub name the
+  commands that do it, and one machine is enough.
 - You and your agents can go on while a sync runs. One that was stopped halfway is
   finished by the next command that writes, or by the next sync.
 
@@ -939,6 +950,9 @@ last sync: 2026-12-26T18:11:31.332Z
 last error: none
 ```
 
+A login that the server refused, or the key of another vault, isn't in `last error`.
+When files go on waiting, run `sync`, which says why.
+
 When a sync fails, no file is lost, and the next one goes on. The message says what
 to do, and with `--json` the error has one of these codes (exit code 1):
 
@@ -949,9 +963,10 @@ to do, and with `--json` the error has one of these codes (exit code 1):
 - `offline`: the server gave no answer. The next sync sends what you wrote.
 - `locked`: another program writes in the folder, or syncs it. Run it again.
 - `read-only`: a sandbox. Run it in a normal terminal.
-- `sync-failed`: anything else. When it says that your vault doesn't have the
-  project, look first whether this machine has the key of another vault: with that
-  one, sending the tasks again puts them where your other machines don't look.
+- `sync-failed`: anything else. When it says that this machine has the key of another
+  vault, nothing was changed on either side: run `sync logout`, then `sync login` with
+  the right one. When a clone's first sync says that your vault doesn't have the
+  project, it can be the wrong key too, or no machine has sent the project yet.
 
 ## Agent skills and hooks (Claude Code and Copilot plugin)
 
