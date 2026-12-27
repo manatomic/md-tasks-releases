@@ -920,10 +920,8 @@ the login key of another vault.
   When another machine's task has that id anyway, `sync` says so, `MAN-8 is Import now:
   Export, which had it, was deleted`, and the old id is refused for a day too. A new task
   also gets another id when a deleted one has left evidence or docs under its id on the
-  server.
-- An editor that still has a task open when a sync archives it or gives it another id
-  saves under the old name. The next sync puts that into the task, for a week, and the
-  file of the old name goes.
+  server and this machine hadn't got those yet. Where they are in the folder already, the
+  new task keeps the id, and they count as its own.
 - When two machines moved one doc or picture to different places, it is in both
   afterwards, and `sync` says so.
 - When two machines changed the same setting, or the same field of a doc or decision,
