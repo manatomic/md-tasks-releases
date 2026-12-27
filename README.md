@@ -876,7 +876,8 @@ sent.
   what to do. It goes on by itself after that, also once you have logged in from a
   terminal, within half a minute. A login key that the server refuses is tried again
   every 15 minutes, and soon after a change. With the key of another vault it waits
-  until you log in with the right one.
+  for another login, or, when the server was set up anew, for the command in the
+  message.
 - `sync` still works meanwhile: the two take turns. The hub's log names new ids, the
   values that lost and the files that are left out, as `sync` does. It also says when
   the syncs of a project fail, and when they work again.
@@ -908,8 +909,9 @@ the login key of another vault.
   keeps it. The other one gets a new id, `sync` or the hub's log lists the lines that
   still say the old one, and for a day a command that uses the old id is refused and
   names the new one. A further machine that had the task under its old id gets the new
-  one with its next sync, with the files that it hadn't sent yet for that task, and
-  refuses the old id for a day too.
+  one with its next sync, with the files and mentions that it hadn't sent yet for that
+  task, and refuses the old id for a day too. Where a text can mean either task,
+  `sync` or the hub's log names the line.
 - When two machines changed the same setting, or the same field of a doc or decision,
   the later value counts. `sync` or the hub's log names the one that lost, for example
   `decided: config.yml: name: kept "Shop", not "Store"`. A task has that in its log.
@@ -927,8 +929,9 @@ the login key of another vault.
   have two versions to pick from then: the later one is in place, which is mostly this
   machine's, and the other one is mostly the older one of the backup. One that is from
   a machine can be the newest, so look at both. What was deleted, moved or given
-  another id since the backup can be there again, also beside the new one. A project
-  that is newer than the backup isn't sent again by itself: `sync` and the hub name the
+  another id since the backup can be there again, also beside the new one. A doc that
+  was only moved is back in its old place and not in the new one. A project that is
+  newer than the backup isn't sent again by itself: `sync` and the hub name the
   commands that do it, and one machine is enough.
 - You and your agents can go on while a sync runs. One that was stopped halfway is
   finished by the next command that writes, or by the next sync.
@@ -950,8 +953,9 @@ last sync: 2026-12-26T18:11:31.332Z
 last error: none
 ```
 
-A login that the server refused, or the key of another vault, isn't in `last error`.
-When files go on waiting, run `sync`, which says why.
+A login that the server refused, the key of another vault, or a folder that another
+program keeps locked isn't in `last error`. When files go on waiting, run `sync`, which
+says why.
 
 When a sync fails, no file is lost, and the next one goes on. The message says what
 to do, and with `--json` the error has one of these codes (exit code 1):
