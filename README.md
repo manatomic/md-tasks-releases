@@ -924,6 +924,10 @@ the login key of another vault.
   new task keeps the id, and they count as its own.
 - When two machines moved one doc or picture to different places, it is in both
   afterwards, and `sync` says so.
+- An editor that still has a task open when that is archived or gets another id saves
+  under the old name. No sync knows how old that text is, so it becomes a new task, for
+  everyone. While another file has the old id, each later save becomes one more. So
+  close the old file first.
 - When two machines changed the same setting, or the same field of a doc or decision,
   the later value counts. `sync` or the hub's log names the one that lost, for example
   `decided: config.yml: name: kept "Shop", not "Store"`. A task has that in its log.
