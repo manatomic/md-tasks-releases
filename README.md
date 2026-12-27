@@ -42,7 +42,9 @@ against the release's `SHA256SUMS.txt` and its `--version`, puts it in place of
 the binary it runs from, and restarts on it in place: same process and port, so
 a login hub stays a login hub and a hub in a terminal keeps the terminal. While
 an agent chat the hub started is working, the update waits and tries again
-every 10 minutes; after the restart, the hub's chats go on by themselves. A failed download or check leaves the binary as it was. Switch it off and the hub
+every 10 minutes; after the restart, the hub's chats go on by themselves. A chat of a
+project that the hub can't open then, for example since its tasks still have to
+[move off the tasks branch](#move-a-project-from-the-tasks-branch), waits until it can. A failed download or check leaves the binary as it was. Switch it off and the hub
 only reads linked boards and syncs shared task folders on its own; **Check now** and **Update now** still work. A hub
 run from source, or on Windows, only shows the latest release and the command
 that updates it.
@@ -591,10 +593,11 @@ What is left to do comes last, with the commands for your project:
    project does the sync by itself. Until then only this machine has the tasks as
    they are now.
 2. Take the old folder out of the code: move it to
-   `~/.manatomic/backups/<repo>-<time>/`, and commit that with `.manatomic.yml` on
-   the default branch. Don't run `git rm --cached` before that commit: a running hub
-   would put the link in the folder's place, and the commit would take every file in
-   again. The folder is moved and not deleted, since what `init` left behind is
+   `~/.manatomic/backups/<repo>-<time>/`, commit that with `.manatomic.yml` on the
+   default branch, and push it. Your other clones and machines go on to use their old
+   folder until they get `.manatomic.yml`. Don't run `git rm --cached` before that
+   commit: a running hub would put the link in the folder's place, and the commit
+   would take every file in again. The folder is moved and not deleted, since what `init` left behind is
    nowhere else. Look through it before you delete it.
 3. Do the same on each other branch when you work on it again, before you merge or
    rebase it. Until then its old folder stays, and no command uses it.
@@ -871,9 +874,13 @@ sent.
 - When it can't sync, the project's card and a banner say so. The banner also says
   what to do, and Settings › Task storage has all of it: why, how many files wait and
   what to do. It goes on by itself after that, also once you have logged in from a
-  terminal.
-- `sync` still works meanwhile: the two take turns. The hub's log names new ids and
-  the files that are left out, as `sync` does.
+  terminal. A login key that the server refuses is tried again every 15 minutes, and
+  soon after a change.
+- `sync` still works meanwhile: the two take turns. The hub's log names new ids, the
+  values that lost and the files that are left out, as `sync` does. It also says when
+  the syncs of a project fail, and when they work again.
+- A page that is open on a task when a sync gives that task a new id shows a line with
+  the new one.
 
 **Without a hub nothing leaves this machine until somebody runs the command**: the
 other commands only write in the folder here. So run it when you stop working, and
@@ -898,8 +905,11 @@ the login key of another vault.
 - When two machines changed the same text, both versions are kept and you pick one
   in the hub. When both made a task with the same id, the one that was synced first
   keeps it. The other one gets a new id, `sync` or the hub's log lists the lines that
-  still say the old one, and for a day a command that uses the old id is refused and names the
-  new one.
+  still say the old one, and for a day a command that uses the old id is refused and
+  names the new one.
+- When two machines changed the same setting, or the same field of a doc or decision,
+  the later value counts. `sync` or the hub's log names the one that lost, for example
+  `decided: config.yml: name: kept "Shop", not "Store"`. A task has that in its log.
 - `brought` counts every file that the sync wrote or deleted here, so also your own
   ones that got a new id or were merged.
 - **These stay on this machine**: files and folders whose name starts with a dot,
