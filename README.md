@@ -423,7 +423,9 @@ This is how the folder works, both ways:
 - The folder is `~/.manatomic/projects/<repo>`, in no git repository. Every command
   uses it, from any worktree or subfolder, and `manatomic tasks config show` prints
   where it is. You and your agents never commit task files in a shared project.
-- Each checkout gets a link, `manatomic`, to the folder, which git ignores.
+- Each checkout gets a link, `manatomic`, to the folder, which git ignores. **Take it
+  away only with `rm manatomic`**, without a slash at the end: `rm -rf manatomic/`
+  deletes the tasks in the shared folder.
 - A real `manatomic/` folder on an old branch stays, but no command uses it. Nothing
   brings in what only such a folder has: copy over by hand what you still need, then
   take it out of the branch with `git rm -r manatomic` and commit that. A command
@@ -667,8 +669,9 @@ What is left to do comes last, with the commands for your project:
 - **A rebase of a branch that has commits of tasks** stops at each commit that changed
   one, with `CONFLICT (modify/delete)`. After step 3 the backup has what the branch had
   there, so solve what is in conflict in the code and run
-  `git rm -r -f manatomic && git rebase --continue`. Only at such a stop use `-f`. When
-  the rebase is done, `git ls-tree -r --name-only HEAD manatomic` has to print nothing: a
+  `[ ! -L manatomic ] && git rm -r -f manatomic && git rebase --continue`. Only
+  at such a stop use `-f`, and never on the link: that deletes the tasks in the shared
+  folder. When the rebase is done, `git ls-tree -r --name-only HEAD manatomic` has to print nothing: a
   branch that only added tasks is rebased without a stop, and would bring them back into
   the code. If it prints files, do step 3 there again. A merge of the default branch
   needs none of this.
