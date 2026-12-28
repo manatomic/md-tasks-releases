@@ -501,8 +501,9 @@ What to know about such a project:
 - When the folder was deleted, `manatomic tasks sync` makes it again with all that
   was synced; git never had it. A sync carries deletes too, so it doesn't
   replace a backup of your own: keep one outside `~/.manatomic/projects`. Leave the
-  folder's `.manatomic/` alone, unless a message says to move a file of it: it says
-  which project the folder is and has what the last sync left.
+  folder's `.manatomic/` alone, but for the copies in its `kept/`, unless a message
+  says to move a file of it: it says which project the folder is and has what the last
+  sync left.
 - When the server gets another address, change `server` in `.manatomic.yml` on the
   default branch: the file in the main checkout counts. Never change `id`. A file
   with a missing or wrong key makes commands fail, and they name the file and the
@@ -879,8 +880,9 @@ sent.
   for another login, or, when the server was set up anew, for the command in the
   message.
 - `sync` still works meanwhile: the two take turns. The hub's log names new ids, the
-  values that lost and the files that are left out, as `sync` does. It also says when
-  the syncs of a project fail, and when they work again.
+  values that lost, the files that are left out and where the copies of deleted ones
+  are, as `sync` does. It also says when the syncs of a project fail, and when they
+  work again.
 - A page that is open on a task when a sync gives that task a new id shows a line with
   the new one.
 
@@ -940,6 +942,29 @@ the login key of another vault.
   such as a locked one, is named too, and the next sync tries again.
 - The server has the files readable, not encrypted: whoever runs it can read your
   tasks.
+- **To get back what a sync took away**, look in `.manatomic/kept/` of the task folder.
+  Before a sync replaces or deletes a file here, it puts a copy of it there, in a folder
+  named after the time of the sync (UTC). When it deleted files, it says so: `deleted
+  here: 1 file; copies for 30 days in <folder>`. In the task folder,
+  `cp ".manatomic/kept/<time>/tasks/MAN-8 - Login form.md" tasks/` brings one back, and the
+  next sync sends it to your other machines. A folder goes with its last file: when the
+  one that the file was in is gone, make it first with `mkdir -p`.
+  - When the task is still there under another name, since it was archived, moved or got
+    another title, copy it over that file. Under its old name it becomes a second task
+    with a new id. When it got a new id, also set the `id:` line in it to that one, and
+    the id in its links to its own files, such as `docs/shots/MAN-8/`.
+  - Use `cp` and not `mv`: a moved file keeps its old time, so a later edit of it wins.
+  - What you, an editor or a command deleted or wrote over has no copy on this machine.
+    Look on another one that had the file: its next sync makes one.
+  - The copies are only on the machine where a sync took the file away. They go after 30
+    days, or before that when those of a project take more than 1 GB. A sync that only
+    replaced files, or that failed, doesn't tell of its copies: look in the newest
+    folders.
+  - **A secret that you delete stays in the copies** of each sync that replaced or
+    deleted the file, on every machine that had it. To get rid of it, sync each
+    machine first, since the sync that brings the delete makes one more copy. Then delete
+    there each file that `grep -rlF -- '<the secret>' .manatomic/kept/` names, or all of
+    `.manatomic/kept/`. The sync server keeps old versions too, for a year.
 - **When the server was put back to an older backup**, the next sync on each machine
   sends again what it lost, and says so. Each text that changed since the backup may
   have two versions to pick from then: the later one is in place, which is mostly this
