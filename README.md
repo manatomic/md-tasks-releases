@@ -491,8 +491,8 @@ too.
 - **To add a server later**, run
   `manatomic tasks init --shared --server https://sync.example.com` in a checkout of the
   project. The folder and the ids stay. Then commit the changed file, log in and sync,
-  as in the next section. Another clone on this machine says that there is no server
-  until its main checkout has the new file.
+  as in the next section. The other clones on this machine that have used the folder
+  know the server at once.
 - **A server goes away only by hand.** `server: none` never replaces an address that a
   clone knows, or an old branch could end the sync.
   [`sync logout`](#log-a-machine-in-to-the-sync-server) is what stops it, for all
