@@ -37,7 +37,8 @@ a day it asks this repo for its latest release — one request to
 `https://github.com/manatomic/md-tasks-releases/releases/latest`. Besides that
 the hub only reads the boards you link (see below) and syncs projects with a
 [shared task folder](#one-task-folder-for-every-branch-and-worktree) with their
-[sync server](#share-through-a-sync-server) on its own. It downloads a newer release's binary, checks it
+[sync server](#share-through-a-sync-server), when they have one, on its own.
+It downloads a newer release's binary, checks it
 against the release's `SHA256SUMS.txt` and its `--version`, puts it in place of
 the binary it runs from, and restarts on it in place: same process and port, so
 a login hub stays a login hub and a hub in a terminal keeps the terminal. While
@@ -407,9 +408,17 @@ that they should wait for your pick.
 
 Task files that travel with the code have a copy in every branch and worktree,
 and the copies drift apart. In a git repo, a project can keep them in one shared
-folder on each machine instead, and a sync server carries it between your machines.
-How to start is in [Share through a sync server](#share-through-a-sync-server), also
-for a [project that already has tasks](#share-a-project-that-already-has-tasks).
+folder on each machine instead. There are two ways, also for a
+[project that already has tasks](#share-a-project-that-already-has-tasks), and in a
+terminal `manatomic tasks init --shared` asks which one you want:
+
+- **[With a sync server](#share-through-a-sync-server)**, which is recommended: all your
+  machines have the same tasks, and the server has a second copy. You need a server
+  that you or somebody you trust runs, since it can read the tasks.
+- **[On this machine only](#on-this-machine-only)**: nothing to run and no login, but
+  nothing else has a copy. You can add a server later.
+
+This is how the folder works, both ways:
 
 - The folder is `~/.manatomic/projects/<repo>`, in no git repository. Every command
   uses it, from any worktree or subfolder, and `manatomic tasks config show` prints
@@ -456,6 +465,43 @@ manatomic agents access --apply    # shows them, asks, adds them and keeps a bac
 - **OpenCode** may write there by default. The command prints an entry only when
   one of your own rules asks.
 
+### On this machine only
+
+This starts a shared project without a sync server, in a repo that has no tasks yet.
+In one that [has some](#share-a-project-that-already-has-tasks), leave out `--prefix`:
+
+```sh
+manatomic tasks init --shared --server none --prefix MAN
+```
+
+It makes the task folder and the file `.manatomic.yml`, with `server: none` in place
+of an address. **Commit that file, and push it before you use another clone**: `init`
+in a clone that doesn't have it yet starts a second project. What the
+[next section](#share-through-a-sync-server) says of worktrees and clones is true here
+too.
+
+- **Nothing else has a copy.** A lost disk loses the tasks, and what is deleted or
+  overwritten by mistake is gone. So back up the whole folder yourself, with its
+  `.manatomic/`, but not into `~/.manatomic/projects`. A deleted folder comes back only
+  from that backup: copy it to where it was.
+- **Nothing leaves this machine.** There is no login, and `sync` says that there is
+  nothing to sync.
+- **Another machine that has the code has no tasks.** Commands there fail, say where
+  the tasks are, and start no empty folder.
+- **To add a server later**, run
+  `manatomic tasks init --shared --server https://sync.example.com` in a checkout of the
+  project. The folder and the ids stay. Then commit the changed file, log in and sync,
+  as in the next section. Another clone on this machine says that there is no server
+  until its main checkout has the new file.
+- **A server goes away only by hand.** `server: none` never replaces an address that a
+  clone knows, or an old branch could end the sync.
+  [`sync logout`](#log-a-machine-in-to-the-sync-server) is what stops it, for all
+  projects on that server. When you added a server by mistake, write `server: none` into
+  the file on every branch in use, the default branch first. Then delete what each clone
+  remembers: `rm "$(git rev-parse --git-common-dir)/manatomic-project.json"`.
+- **It needs a newer version than v0.20.0.** That one refuses `--server`, and its
+  `init --shared` alone puts the tasks on a git branch that is pushed.
+
 ### Share through a sync server
 
 This starts a shared project, in a repo that has no tasks yet. One that has some
@@ -471,7 +517,7 @@ other clones and machines that the tasks are shared, and where. manatomic makes 
 commit itself. The file holds no secret:
 
 ```yaml
-# Where this project's manatomic tasks are shared. Commit this file: it holds no secret.
+# This project's manatomic tasks are in a shared folder. Commit this file: it holds no secret.
 id: "2gB-IwpNDo3uQK-YZ5A8iA"
 server: "https://sync.example.com"
 ```
@@ -499,23 +545,27 @@ What to know about such a project:
 - An older version of manatomic doesn't know the file and sees a project without
   tasks. Update the CLI and the hub wherever you work on the project.
 - When the folder was deleted, `manatomic tasks sync` makes it again with all that
-  was synced; git never had it. A sync carries deletes too, so it doesn't
-  replace a backup of your own: keep one outside `~/.manatomic/projects`. Leave the
+  was synced; git never had it. [Without a server](#on-this-machine-only) it comes back
+  only from a backup of your own. A sync carries deletes too, so it doesn't
+  replace such a backup: keep one outside `~/.manatomic/projects`. Leave the
   folder's `.manatomic/` alone, but for the copies in its `kept/`, unless a message
   says to move a file of it: it says which project the folder is and has what the last
   sync left.
 - When the server gets another address, change `server` in `.manatomic.yml` on the
-  default branch: the file in the main checkout counts. Never change `id`. A file
+  default branch: the file in the main checkout counts, but `none` there
+  [ends no sync](#on-this-machine-only). Never change `id`. A file
   with a missing or wrong key makes commands fail, and they name the file and the
   key.
 
 To stop sharing, put the tasks into the code again. Stop the hub (`manatomic tasks hub
 autostart off` when it starts at login), and let no agent work on the project
 until you are done: as long as one checkout of a clone has `.manatomic.yml`, any
-command in that clone shares the project again. Run `manatomic tasks sync` on each
-machine that has the tasks, so that the server has all of them. Then choose one
-machine and run it there once more. On that one, in the main checkout, on the
-default branch, with its latest commits and with `.manatomic.yml` committed:
+command in that clone shares the project again. A project
+[on this machine only](#on-this-machine-only) goes back in the same way, without the
+syncs. Run `manatomic tasks sync` on each machine that has the tasks, so that the
+server has all of them. Then choose one machine and run it there once more. On that
+one, in the main checkout, on the default branch, with its latest commits and with
+`.manatomic.yml` committed:
 
 ```sh
 tasks=$(cd manatomic && pwd -P) &&
@@ -547,8 +597,9 @@ and delete the clone's note again. At the end, on each machine, move the task
 folder out of `~/.manatomic/projects`, keep it as a backup, and start the hub
 again. The copy on the server stays there. When you later check out a branch that
 still has `.manatomic.yml`, commands fail in the whole clone and say to run
-`manatomic tasks sync`. Don't: that gets the old tasks from the server. Delete the
-file on that branch, and the clone's note once more.
+`manatomic tasks sync`, or without a server to put the folder back from a backup.
+Don't: that brings the old tasks back. Delete the file on that branch, and the
+clone's note once more.
 
 ### Share a project that already has tasks
 
@@ -559,6 +610,9 @@ latest commits of the default branch, and leave out `--prefix`: the tasks have o
 manatomic tasks init --shared --server https://sync.example.com
 manatomic tasks init --shared --server https://sync.example.com --root backlog    # when the folder isn't called manatomic
 ```
+
+For a folder [on this machine only](#on-this-machine-only), write `none` in place of
+the address.
 
 The copy in that checkout becomes the shared folder, with every edit that isn't
 committed yet. A folder that `--root` names has to be right at the top of the
@@ -592,11 +646,13 @@ What is left to do comes last, with the commands for your project:
 
 1. Log this machine in, and run `manatomic tasks sync`. A running hub that has the
    project does the sync by itself. Until then only this machine has the tasks as
-   they are now.
+   they are now. Without a server this step isn't there: back up the shared folder
+   instead.
 2. Take the old folder out of the code: move it to
    `~/.manatomic/backups/<repo>-<time>/`, commit that with `.manatomic.yml` on the
    default branch, and push it. Your other clones and machines go on to use their old
-   folder until they get `.manatomic.yml`. Don't run `git rm --cached` before that
+   folder until they get `.manatomic.yml`, and without a server the other machines have
+   no tasks from then on. Don't run `git rm --cached` before that
    commit: a running hub would put the link in the folder's place, and the commit
    would take every file in again. The folder is moved and not deleted, since what `init` left behind is
    nowhere else. Look through it before you delete it.
@@ -626,7 +682,8 @@ Versions 0.18 to 0.20 could share a project's tasks through the git branch
 `manatomic-tasks`. This version can't: in such a project every command that uses
 tasks fails with `tasks-branch`, the hub shows the project as not available, and
 nothing is changed. All the tasks are still there. These steps take them to a
-[sync server](#share-through-a-sync-server).
+[sync server](#share-through-a-sync-server). It also works
+[without one](#on-this-machine-only), as the end of this section says.
 
 - Somebody may have done it on another machine. Get the latest commits of the
   default branch first: when `.manatomic.yml` is among its files, only step 5 is
@@ -785,7 +842,14 @@ it stops at
 What was written there after step 1 and committed is on the branch that was renamed,
 and not on the server.
 
-**Without a sync server** the tasks can travel with the code again. After step 2,
+**Without a sync server** there are two ways. For a folder
+[on this machine only](#on-this-machine-only), write `none` in place of the address in
+step 3. There is no login and no sync then, so in step 4 run only
+`git branch -D "$old"`, once you have a backup. In another clone on this machine, the
+last line of step 5 then says that there is nothing to sync, which is right. Other
+machines have no tasks after step 5.
+
+Or the tasks can travel with the code again. After step 2,
 delete `shared:` from the `config.yml` in the new folder, commit the folder and push
 it, in place of steps 3 and 4:
 `git add manatomic && git commit -m "chore: move the tasks back"`. Once it is on the
