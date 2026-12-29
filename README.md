@@ -420,9 +420,16 @@ terminal `manatomic tasks init --shared` asks which one you want:
 
 This is how the folder works, both ways:
 
-- The folder is `~/.manatomic/projects/<repo>`, in no git repository. Every command
+- The folder is `~/manatomic-hub/<repo>`, in no git repository. Every command
   uses it, from any worktree or subfolder, and `manatomic tasks config show` prints
   where it is. You and your agents never commit task files in a shared project.
+- Before v0.22 the folders were in the hidden `~/.manatomic/projects`. The hub moves
+  them when it starts, and so does the next `init --shared`; until then every command
+  finds them there. Nothing is copied or written over, and running programs go on. A
+  link stays at the old place for older versions and open sessions. After the move, start a
+  running `task wait` or `serve` again, let your backup save `~/manatomic-hub`, since
+  the old path is only a link now, and run `manatomic agents access` again if your
+  agents had access there.
 - Each checkout gets a link, `manatomic`, to the folder, which git ignores. **Take it
   away only with `rm manatomic`**, without a slash at the end: `rm -rf manatomic/`
   deletes the tasks in the shared folder.
@@ -453,7 +460,7 @@ manatomic agents access            # what each agent may do, and the exact entri
 manatomic agents access --apply    # shows them, asks, adds them and keeps a backup
 ```
 
-- **Claude Code** (`~/.claude/settings.json`) gets `~/.manatomic/projects` in
+- **Claude Code** (`~/.claude/settings.json`) gets `~/manatomic-hub` in
   `permissions.additionalDirectories` and an `Edit(…)` rule for it, and **Codex**
   (`~/.codex/config.toml`) gets it in `writable_roots`. Neither has a setting per
   project, so every session of theirs may then write every shared project's
@@ -484,7 +491,7 @@ too.
 
 - **Nothing else has a copy.** A lost disk loses the tasks, and what is deleted or
   overwritten by mistake is gone. So back up the whole folder yourself, with its
-  `.manatomic/`, but not into `~/.manatomic/projects`. A deleted folder comes back only
+  `.manatomic/`, but not into `~/manatomic-hub`. A deleted folder comes back only
   from that backup: copy it to where it was.
 - **Nothing leaves this machine.** There is no login, and `sync` says that there is
   nothing to sync.
@@ -513,7 +520,7 @@ This starts a shared project, in a repo that has no tasks yet. One that has some
 manatomic tasks init --shared --server https://sync.example.com --prefix MAN
 ```
 
-It makes the task folder, `~/.manatomic/projects/<repo>`, and the file
+It makes the task folder, `~/manatomic-hub/<repo>`, and the file
 `.manatomic.yml` at the top of your checkout. **Commit that file**: it tells your
 other clones and machines that the tasks are shared, and where. manatomic makes no
 commit itself. The file holds no secret:
@@ -549,7 +556,7 @@ What to know about such a project:
 - When the folder was deleted, `manatomic tasks sync` makes it again with all that
   was synced; git never had it. [Without a server](#on-this-machine-only) it comes back
   only from a backup of your own. A sync carries deletes too, so it doesn't
-  replace such a backup: keep one outside `~/.manatomic/projects`. Leave the
+  replace such a backup: keep one outside `~/manatomic-hub`. Leave the
   folder's `.manatomic/` alone, but for the copies in its `kept/`, unless a message
   says to move a file of it: it says which project the folder is and has what the last
   sync left.
@@ -596,7 +603,7 @@ rm "$(git rev-parse --git-common-dir)/manatomic-project.json"
 `manatomic tasks config show` then prints no `shared: yes` in any checkout. When
 it still does, look for a checkout that has the file or the link, delete it there,
 and delete the clone's note again. At the end, on each machine, move the task
-folder out of `~/.manatomic/projects`, keep it as a backup, and start the hub
+folder out of `~/manatomic-hub`, keep it as a backup, and start the hub
 again. The copy on the server stays there. When you later check out a branch that
 still has `.manatomic.yml`, commands fail in the whole clone and say to run
 `manatomic tasks sync`, or without a server to put the folder back from a backup.
@@ -757,7 +764,7 @@ a new terminal. When it stops at
     checkout: an earlier paste got this far. When a folder is still on that branch,
     run the last line for it, `git worktree remove --force <that folder>`. Go on
     with step 3.
-  - A folder in `~/.manatomic/projects` is on another branch, or on none: that is
+  - A folder in `~/manatomic-hub` is on another branch, or on none: that is
     the task folder, and it can have edits that the branch lacks. Run
     `git -C <that folder> switch manatomic-tasks`, merge what was committed on the
     other branch, and paste the whole block again.
@@ -965,7 +972,7 @@ hub add` puts the project in the hub:
 
 ```
 $ manatomic tasks sync
-manatomic tasks: set up this project's shared task folder: /Users/ana/.manatomic/projects/app
+manatomic tasks: set up this project's shared task folder: /Users/ana/manatomic-hub/app
 synced with https://sync.example.com: 0 files sent, 2 brought
 ```
 
@@ -1051,7 +1058,7 @@ sent, what stays here, the last sync and the last error:
 ```
 $ manatomic tasks sync --status
 server: https://sync.example.com
-folder: /Users/ana/.manatomic/projects/app
+folder: /Users/ana/manatomic-hub/app
 logged in: yes
 waiting to be sent: 1 file
 left out: .gitignore (files whose name starts with a dot stay on this machine)
