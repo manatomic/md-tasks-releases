@@ -47,7 +47,7 @@ Check the installed version with `manatomic --version`.
 autostart on` runs, it restarts that hub (`manatomic tasks hub autostart
 restart`) so it serves the new version; a failed restart only warns. After that
 the hub keeps itself up to date: with **Update automatically** on (the default,
-a switch in the hub's Settings › Agents), a minute after it starts and then once
+a switch in the hub's App settings), a minute after it starts and then once
 a day it asks this repo for its latest release — one request to
 `https://github.com/manatomic/md-tasks-releases/releases/latest`. Besides that
 the hub only reads the boards you link (see below) and syncs projects with a
@@ -256,7 +256,7 @@ chat works in it.
   the app asks once whether it may run it instead. After a yes it removes that
   service, starts its own hub, which stops agent sessions in the old one, and
   opens at login from then on. After a no it uses the service's hub, and
-  Settings › Agents offers it again. **Open at login** is there too.
+  App settings (⌘,) offer it again. **Open at login** is there too.
 - **Needs you** is in the menu bar with a count, and something new that needs
   you sends a notification while the window isn't in front.
 - **⌃⌥Space** (Control+Option+Space) searches every project from any app.
@@ -266,14 +266,14 @@ chat works in it.
   with your email.
 
 **Updates.** The app looks for a new version once a day, with one request to
-this repo's latest release, and never installs one by itself: Settings › Agents
-shows it with **Install and restart**. Agent sessions in the hub stop while it
+this repo's latest release, and never installs one by itself: App settings
+show it with **Install and restart**. Agent sessions in the hub stop while it
 installs. The hub inside comes with the app and doesn't update by itself. If an
-update fails, Settings says why, and the version you have goes on.
+update fails, App settings say why, and the version you have goes on.
 
 If you installed the hub from the browser before, remove that one: they look
 alike in the Dock. To go back to the command line's hub, turn off **Open at
-login** in the app's Settings › Agents, quit the app and run `manatomic tasks hub
+login** in App settings, quit the app and run `manatomic tasks hub
 autostart on`.
 
 ### Start the hub at login without the app
