@@ -659,7 +659,8 @@ What is left to do comes last, with the commands for your project:
    would take every file in again. The folder is moved and not deleted, since what `init` left behind is
    nowhere else. Look through it before you delete it.
 3. Do the same on each other branch when you work on it again, before you merge or
-   rebase it. Until then its old folder stays, and no command uses it.
+   rebase it, but without `.manatomic.yml`, which comes from the default branch. Until
+   then its old folder stays, and no command uses it.
 
 - **Before you commit step 2**, look for code, tests and CI steps that read files in
   the old folder. They don't find them any more: a fresh checkout has neither the
