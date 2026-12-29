@@ -7,6 +7,21 @@ the `manatomic` CLI works with them from the terminal or a local web UI.
 
 ## Install
 
+### The Mac app
+
+On a Mac with Apple silicon and macOS 14 or later, the app is the quickest way
+to the web UI: download `Manatomic-Hub-<version>-arm64.dmg` from the
+[latest release](https://github.com/manatomic/md-tasks-releases/releases/latest),
+open it and drag **manatomic hub** to Applications. The app is notarized by
+Apple. Opening it is enough: it runs the hub with every project you added, and
+you are signed in. See [The Mac app](#the-mac-app-1) for what it does.
+
+You still need the command line, below, to set up a project, for `manatomic
+tasks …` in a terminal, and for your agents: their skill and hooks call
+`manatomic`, which the app doesn't put on your `PATH`. The two update apart.
+
+### The command line
+
 Each release ships single-file binaries with the Bun runtime included — nothing
 else to install:
 
@@ -230,8 +245,40 @@ manatomic tasks config avatar --clear                 # back to the task-id pref
 and stores its path relative to that folder. A running hub shows the change
 without a restart.
 
-Start the hub at login, so the installed app always finds it running (macOS and
-Linux):
+### The Mac app
+
+**manatomic hub** shows a hub that runs already, and starts the one inside it
+when none does. Closing the window keeps it running; the Dock icon brings it
+back. Quit stops the hub that the app started, and asks first while an agent
+chat works in it.
+
+- **At login.** When a login service runs the hub (`hub autostart on`, below),
+  the app asks once whether it may run it instead. After a yes it removes that
+  service, starts its own hub, which stops agent sessions in the old one, and
+  opens at login from then on. After a no it uses the service's hub, and
+  Settings › Agents offers it again. **Open at login** is there too.
+- **Needs you** is in the menu bar with a count, and something new that needs
+  you sends a notification while the window isn't in front.
+- **⌃⌥Space** (Control+Option+Space) searches every project from any app.
+- **Choose…** picks a project's folder in Finder when you add it, and **Record
+  screen** records with macOS (15 or later). macOS asks once to allow that.
+- Designs on claude.ai open in a window of their own, where you sign in once
+  with your email.
+
+**Updates.** The app looks for a new version once a day, with one request to
+this repo's latest release, and never installs one by itself: Settings › Agents
+shows it with **Install and restart**. Agent sessions in the hub stop while it
+installs. The hub inside comes with the app and doesn't update by itself. If an
+update fails, Settings says why, and the version you have goes on.
+
+If you installed the hub from the browser before, remove that one: they look
+alike in the Dock. To go back to the command line's hub, turn off **Open at
+login** in the app's Settings › Agents, quit the app and run `manatomic tasks hub
+autostart on`.
+
+### Start the hub at login without the app
+
+So the hub in the browser is always running (macOS and Linux):
 
 ```sh
 manatomic tasks hub autostart on            # now and at every login; --port <n> moves it
@@ -1163,6 +1210,8 @@ markdown/YAML files under a data root.
 | `manatomic-linux-x64` | Linux, x86-64 |
 | `manatomic-windows-x64.exe` | Windows, x86-64 |
 | `SHA256SUMS.txt` | checksums for the binaries above |
+| `Manatomic-Hub-<version>-arm64.dmg` | the Mac app, Apple Silicon |
+| `Manatomic-Hub-<version>-arm64.app.tar.gz`, its `.sig` and `latest.json` | what the app updates itself from |
 | `install.sh` | the install script, pinned to that release |
 
 To verify a download against the checksums:
