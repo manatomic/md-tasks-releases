@@ -262,6 +262,12 @@ chat works in it.
   App settings (⌘,) offer it again. **Open at login** is there too.
 - **Needs you** is in the menu bar with a count, and something new that needs
   you sends a notification while the window isn't in front.
+- **The panel** opens with a click on that icon: answer a question, reply to an
+  agent in the hub, approve a plan, or allow or reject one command, and go on
+  with what you did. Anything else has a button to the place that settles it.
+  A right click opens a short menu.
+- **⌃⌥N** (Control+Option+N) opens the panel from any app on what has waited
+  longest, and goes to the next one each time that you press it again.
 - **⌃⌥Space** (Control+Option+Space) searches every project from any app.
 - **Choose…** picks a project's folder in Finder when you add it, and **Record
   screen** records with macOS (15 or later). macOS asks once to allow that.
@@ -271,7 +277,9 @@ chat works in it.
 **Updates.** The app looks for a new version once a day, with one request to
 this repo's latest release, and never installs one by itself: App settings
 show it with **Install and restart**. Agent sessions in the hub stop while it
-installs. The hub inside comes with the app and doesn't update by itself. If an
+installs. The panel shows it too, and while such a session works it offers
+**Install when agents finish**: the app then waits for them, and until you are
+done in the hub. The hub inside comes with the app and doesn't update by itself. If an
 update fails, App settings say why, and the version you have goes on.
 
 If you installed the hub from the browser before, remove that one: they look
