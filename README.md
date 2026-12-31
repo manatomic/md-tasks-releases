@@ -216,11 +216,14 @@ is missing is shown as unavailable without affecting the others.
 
 In the browser, the hub's web UI has a project rail on the left: click a
 project to switch to it, or press ⌘1–⌘9 (Ctrl+1–Ctrl+9 on Windows and Linux)
-for the first nine. `http://127.0.0.1:4500` itself is the Projects page — a card
-per project with its path and task counts, or why it is unavailable — where you
-rename a project in place, change the path of one that moved, remove one from
-the hub (its files stay), and add a project by typing or pasting its path
-(absolute or `~/…`); the rail's `+` opens the same form. Install the hub as an app (Chrome or Edge:
+for the first nine. Drag a project up or down in the rail to put them in your
+own order. `http://127.0.0.1:4500` itself is the Projects page: one row per
+project, in the same order, with its folder, the agents that need you or work
+there, and its open tasks. Drag a row by its handle to move the project; its
+menu renames it, changes its avatar or removes it from the hub (its files
+stay). A project that can't be opened says why, and **Change folder** points it
+at its new place. **Add project** and the rail's `+` take a path you type or
+paste (absolute or `~/…`). Install the hub as an app (Chrome or Edge:
 Install app; Safari: File › Add to Dock) for its own window and Dock icon: one
 install covers every project, and your settings, such as the current user and
 the theme (Light, Dark or Automatic), carry across them. The ⌘1–⌘9 shortcuts
@@ -231,8 +234,8 @@ counts as one), a color, or a logo image. It is a project setting, saved under
 `avatar:` in `config.yml`, so it is committed with the project and every hub
 shows it. Set it in the web UI under Settings → General → Edit avatar (text, color, and
 Upload image / Remove image — png, jpg, gif, webp or svg, up to 512 KiB, saved
-into the data root), or click a project's avatar on the Projects page to get
-there. Or from the CLI:
+into the data root), or pick **Change avatar** in a project's menu on the Projects
+page to get there. Or from the CLI:
 
 ```sh
 manatomic tasks config avatar MA --color "#e11d48"   # text and color
