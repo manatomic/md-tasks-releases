@@ -212,7 +212,10 @@ manatomic tasks hub                         # until interrupted; --port <n> move
 
 The hub always binds `127.0.0.1`, creates an empty `hub.yml` if there is none,
 and picks up `hub add` and `hub remove` while it runs; a project whose folder
-is missing is shown as unavailable without affecting the others.
+is missing is shown as unavailable without affecting the others. So is one whose
+folder didn't answer within 3 seconds: after an update macOS may ask again
+whether manatomic may read a folder such as `~/Documents`. Allow it, and the
+project opens by itself.
 
 In the browser, the hub's web UI has a project rail on the left: click a
 project to switch to it, or press ⌘1–⌘9 (Ctrl+1–Ctrl+9 on Windows and Linux)
