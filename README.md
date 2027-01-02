@@ -268,7 +268,8 @@ chat works in it.
 - **The panel** opens with a click on that icon: answer a question, reply to an
   agent in the hub, approve a plan, or allow or reject one command, and go on
   with what you did. Anything else has a button to the place that settles it.
-  A right click opens a short menu.
+  A click on a task's id opens the task in the hub, and a right click on the
+  icon opens a short menu.
 - **⌃⌥N** (Control+Option+N) opens the panel from any app on what has waited
   longest, and goes to the next one each time that you press it again.
 - **⌃⌥Space** (Control+Option+Space) searches every project from any app.
